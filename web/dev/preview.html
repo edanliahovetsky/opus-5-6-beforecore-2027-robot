@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Module preview</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe2e6}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/shared/vendor/three/three.module.js","three/addons/":"/shared/vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadRobot } from '/shared/robot.js';
+import { runBelts } from '/shared/belts.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#dfe2e6');
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .03).texture; s.environmentIntensity = .75;
+const sun = new THREE.DirectionalLight('#fff', 2.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .003; s.add(sun, sun.target);
+const cam = new THREE.PerspectiveCamera(22, innerWidth / innerHeight, .05, 60);
+const bot = await loadRobot(); s.add(bot.root);
+window.bot = bot; try { window.belts = runBelts(bot); } catch (e) { console.warn(e); }
+const pos0 = new Map([...bot.parts].map(([i, o]) => [i, o.position.clone()])), meta = new Map(bot.man.parts.map(p => [p.id, p]));
+window.shot = o => {
+  bot.setJoints(o.joints || {}); window.belts?.update();
+  const has = (p, t) => t.split(',').some(q => (p.path + '/' + p.name).toLowerCase().includes(q.trim().toLowerCase()));
+  for (const [i, n] of bot.parts) {
+    const p = meta.get(i);
+    n.visible = !(o.hide && has(p, o.hide)) && !(o.only && !has(p, o.only)) && !(o.group && p.group !== o.group);
+    n.position.copy(pos0.get(i)).add(new THREE.Vector3(...p.explode).multiplyScalar(o.explode));
+    n.traverse(q => { if (q.isLineSegments) q.visible = o.edges; });
+  }
+  bot.root.updateMatrixWorld(true);
+  const b = new THREE.Box3(); for (const [, n] of bot.parts) if (n.visible) b.expandByObject(n);
+  const c = o.at ? new THREE.Vector3(o.at[0], o.at[2], -o.at[1]).multiplyScalar(.0254) : b.getCenter(new THREE.Vector3()), rad = b.getSize(new THREE.Vector3()).length() / 2;
+  const d = new THREE.Vector3(o.dir[0], o.dir[2], -o.dir[1]).normalize();
+  cam.position.copy(c).addScaledVector(d, rad / Math.sin(11 * Math.PI / 180) * 1.02 / o.zoom); cam.lookAt(c);
+  sun.position.copy(c).add(new THREE.Vector3(.8, o.dir[2] < 0 ? -1.6 : 1.9, .9).multiplyScalar(rad * 2)); sun.target.position.copy(c);
+  Object.assign(sun.shadow.camera, { left: -rad, right: rad, top: rad, bottom: -rad, near: .01, far: rad * 8 }); sun.shadow.camera.updateProjectionMatrix();
+  r.render(s, cam);
+};
+window.ready = true;
+</script>

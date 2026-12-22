@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Film renderer</title>
+<style>html,body{margin:0;height:100%;background:#0b0c0e;color:#c9cdd4;font:13px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;padding:10px 16px;background:#0b0c0ecc;border-top:1px solid #23262b}#bar input{flex:1}button{background:#1a1d22;color:inherit;border:1px solid #2c3037;border-radius:4px;padding:4px 12px}</style>
+<canvas id="c"></canvas><div id="bar"><button id="play">Play</button><input id="t" type="range" min="0" max="1000" value="0"><span id="l">Loading</span></div>
+<script type="importmap">{"imports":{"three":"/shared/vendor/three/three.module.js","three/addons/":"/shared/vendor/three/addons/"}}</script>
+<script type="module" src="film.js"></script></html>

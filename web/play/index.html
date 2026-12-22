@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Play · OPUS</title><meta name="theme-color" content="#08090a"><meta name="color-scheme" content="dark">
+<meta name="description" content="Drive OPUS in a BeforeCore 2027 match, alone or 3v3, in the browser.">
+<link rel="icon" href="data:,"><style>@view-transition{navigation:auto}</style><link rel="stylesheet" href="../shared/site.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../shared/vendor/three/three.module.js","three/addons/":"../shared/vendor/three/addons/"}}</script>
+</head>
+<body data-screen="loading">
+<header class="sitebar" onclick="document.body.classList.toggle('nav')"><b>OPUS</b><span>Play</span><button aria-label="Menu"></button></header>
+<nav class="site" aria-label="Site" onclick="event.target===this&&document.body.classList.remove('nav')">
+  <a class="brand" href="../index.html"><b>OPUS</b><span>BeforeCore 2027</span></a>
+  <div class="pages"><a href="../index.html">Robot</a><a href="../watch/index.html">Film</a><a href="index.html" aria-current="page">Play</a><a href="../how/index.html">Report</a></div>
+  <div class="subs"><div class="noTouch"><div class="lab">Keyboard</div><div id="keysK" class="keys"></div><div class="lab" id="padName">Gamepad</div><div id="keysG" class="keys"></div></div><div class="onTouch"><div class="lab">Touch</div><div id="keysT" class="keys"></div></div></div>
+</nav>
+<canvas id="view" tabindex="0" aria-label="Field view"></canvas>
+<div id="hud">
+  <header id="bar"><b id="mine">0</b><div><span id="time">0:00</span><small id="phase"></small></div><b id="theirs" class="off">0</b></header>
+  <section id="silos" class="card">
+    <div id="nearRow"><span>Near Silo</span><i id="nearPips" class="pips"></i><b id="nearN">0</b></div>
+    <div id="farRow"><span>Far Silo</span><i id="farPips" class="pips"></i><b id="farN">0</b></div>
+    <div id="doorRow"><span>Barn Door</span><i></i><b id="doorN">0</b></div>
+  </section>
+  <p id="goal" class="off"></p>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="prompt" class="off"></div>
+  <div id="climb" class="off"></div>
+  <section id="robot" class="card">
+    <div class="seeds"><i id="s1"></i><i id="s2"></i></div>
+    <div class="tgt"><strong id="ready" data-s="idle">-</strong><span><span id="target">-</span> <span id="dist"></span></span></div>
+    <div class="gauge full"><label>Drum <b id="rpm">0</b> rpm</label><i id="rpmBar" class="meter"></i></div>
+    <div class="gauge full"><label>Hood <b id="hood">68°</b></label><i id="hoodBar" class="meter"></i></div>
+    <div class="spd"><b id="speed">0.0</b><small id="sat">ft/s</small></div>
+  </section>
+  <div id="modes" class="full"><span id="tAim"></span><span id="tFrame"></span><span id="tIn"></span><span id="tCam"></span></div>
+  <aside id="hint" class="keys"></aside>
+  <div id="count"></div><div id="fps"></div>
+</div>
+<div id="touch"><div id="stick"><i id="knob"></i></div><button id="tAct">Shoot</button><button id="tClimb">Climb</button><button id="tPause" aria-label="Pause">II</button></div>
+<div id="loading" class="screen"><p id="loadText">Loading</p><i id="loadBar" class="meter"></i></div>
+<div id="menu" class="screen off"><div class="panel">
+  <h1>Play</h1>
+  <div class="opts">
+    <div data-opt="robots"><span>Robots</span><p><button value="none">Solo</button><button value="teammates">3v0</button><button value="opponents">1v3</button><button value="full">3v3</button></p></div>
+    <div data-opt="skill" class="foes"><span>Opponents</span><p><button value="relaxed">Relaxed</button><button value="normal">Normal</button><button value="strong">Strong</button></p></div>
+    <div data-opt="drive" class="noTouch"><span>Driving</span><p><button value="easy">Assisted</button><button value="full">Full control</button></p></div>
+    <div data-opt="auto"><span>Auto</span><p><button value="routine">Routine</button><button value="drive">I drive</button></p></div>
+    <div data-opt="alliance"><span>Alliance</span><p><button value="red">Red</button><button value="blue">Blue</button></p></div>
+    <div data-opt="mouseTurn" class="full"><span>Mouse</span><p><button value="false">Looks</button><button value="true">Turns robot</button></p></div>
+    <div data-opt="quality"><span>Quality</span><p><button value="auto">Auto</button><button value="best">Best</button><button value="fast">Fast</button></p></div>
+  </div>
+  <div class="go"><button id="goMatch" class="main" data-first>Match<small>2:30</small></button><button id="goPractice" class="main alt">Practice</button></div>
+</div></div>
+<div id="pause" class="screen off"><div class="panel small"><h1>Paused</h1><button id="resume" class="main" data-first>Resume</button><div class="opts noTouch"><div data-opt="drive"><p><button value="easy">Assisted</button><button value="full">Full control</button></p></div></div><button id="restart">Restart</button><button id="endPractice">Results</button><button id="mute">Sound on</button><button id="toMenu">Menu</button></div></div>
+<div id="over" class="screen off"><div class="panel mid"><h1><b id="sumTitle">Results</b> <span id="sumFoe"></span></h1><div class="sum" id="sum"><b id="sumTotal">0</b><table id="sumRows"></table><b id="sumOther" class="off">0</b></div><table id="sumBots" class="off"></table><div id="sumStats"></div><div class="row"><button id="again" class="main" data-first>Play again</button><button id="toMenu2">Menu</button></div></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

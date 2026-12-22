@@ -1,0 +1,10 @@
+{
+  "name": "robot-share-build",
+  "private": true,
+  "type": "module",
+  "description": "Build tools for tools/build_share.py: model packing and bundling. Nothing here is shipped.",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0"
+  }
+}

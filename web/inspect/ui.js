@@ -1,0 +1,17 @@
+// Small DOM helpers and icons.
+export const $ = s => document.querySelector(s);
+export function h(tag, a = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k === 'style' && typeof v === 'object') for (const [p, q] of Object.entries(v)) e.style.setProperty(p, q); else if (k in e && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...kids.flat(9).filter(x => x != null && x !== false)); return e; }
+const P = { x: 'M4 4l8 8M12 4l-8 8', menu: 'M2.5 4.5h11M2.5 8h11M2.5 11.5h11', eye: 'M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8zM8 6.2a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6z', off: 'M2 2l12 12M6.4 4.1A6.6 6.6 0 018 3.8C12 3.8 14.5 8 14.5 8a12 12 0 01-2.2 2.6M9.6 11.9a6 6 0 01-1.6.3C4 12.2 1.5 8 1.5 8a12 12 0 012.6-2.9', iso: 'M8 1.8l5.4 3.1v6.2L8 14.2l-5.4-3.1V4.9zM8 8l5.4-3.1M8 8v6.2M8 8L2.6 4.9', tw: 'M3 1.5l4 3.5-4 3.5', play: 'M4.5 2.5v11l9-5.5z', pause: 'M4 2.5h3v11H4zM9.5 2.5h3v11h-3z', prev: 'M10 3.5L5.5 8l4.5 4.5', next: 'M6 3.5L10.5 8 6 12.5', fit: 'M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10', xray: 'M2.5 2.5h7.5v7.5H2.5zM6 12v1.5h7.5V6H12', edges: 'M8 1.8l5.4 3.1v6.2L8 14.2l-5.4-3.1V4.9zM8 8l5.4-3.1M8 8v6.2M8 8L2.6 4.9', more: 'M2.5 5h6M12 5h1.5M2.5 11h1.5M7.5 11h6M10.2 3.4v3.2M5.8 9.4v3.2' };
+export const icon = (n, vb = 16) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 ${n === 'tw' ? 10 : vb} ${n === 'tw' ? 10 : vb}`); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', P[n]); s.append(p); return s; };
+export const btn = (text, on, a = {}) => h('button', { class: 'btn', onclick: on, ...a }, text);
+export const ic = (name, title, on, a = {}) => h('button', { class: 'ic', title, 'aria-label': title, onclick: on, ...a }, icon(name));
+/** Switch row. get() -> bool, set(v). */
+export function toggle(label, get, set, extra) { const e = h('button', { class: 'tg', role: 'switch' }, h('i'), h('span', {}, label), extra); e.sync = () => e.setAttribute('aria-checked', String(!!get())); e.onclick = () => { set(!get()); e.sync(); }; e.sync(); return e; }
+/** Slider row. fmt(v) -> text. */
+export function slider(label, min, max, step, get, set, fmt = v => v.toFixed(0)) {
+  const r = h('input', { type: 'range', 'aria-label': label }), o = h('output'); r.min = min; r.max = max; r.step = step; const paint = v => { r.style.setProperty('--f', `${(v - min) / (max - min) * 100}%`); o.textContent = fmt(v); };
+  r.oninput = () => { set(+r.value); paint(+r.value); }; const e = h('label', { class: 'sl' }, h('span', {}, label), r, o); e.sync = () => { const v = get(); if (document.activeElement !== r || Math.abs(+r.value - v) > step) r.value = v; paint(v); }; e.sync(); e.input = r; return e;
+}
+export const lb = v => v >= 100 ? v.toFixed(0) : v >= 9.95 ? v.toFixed(1) : v >= .0995 ? v.toFixed(2) : v > 0 ? v.toFixed(3) : '0';
+export const plural = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+export function download(name, text, type = 'text/csv') { const a = h('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }

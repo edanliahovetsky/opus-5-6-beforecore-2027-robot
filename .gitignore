@@ -1,0 +1,8 @@
+.venv/
+build/
+share/
+node_modules/
+__pycache__/
+*.pyc
+cots_cad/*
+!cots_cad/INDEX.md
