@@ -8,9 +8,24 @@ from nanocct.TopLoc import TopLoc_Location
 IN = 25.4
 
 
-def tessellate(shape, tol=0.12, ang=0.30):
+# Flat facets stay within TOL (mm) of the true curve, so big rounds get many sides (a 4 in drum about 110) and small screws at least 24.
+TOL, ANG = 0.02, 0.26
+BENT = (0.10, 0.28)          # wires and belts: the page bends them row by row, more rows bring nothing
+
+
+def count(shape):
+    return sum(t.NbTriangles() for t in (BRep_Tool.Triangulation_s(f.wrapped, TopLoc_Location()) for f in shape.faces()) if t is not None)
+
+
+def tessellate(shape, tol=TOL, ang=ANG):
     """Returns (verts Nx3, normals Nx3, tris Mx3, edge segments Kx3 pairs)."""
-    BRepMesh_IncrementalMesh(shape.wrapped, tol, False, ang, True)
+    from nanocct.BRepTools import BRepTools
+    while True:                                          # soft cloth and coil springs would take half a million triangles: step back until it is sane
+        BRepTools.Clean_s(shape.wrapped)
+        BRepMesh_IncrementalMesh(shape.wrapped, tol, False, ang, True)
+        if tol > .09 or count(shape) < 45000:
+            break
+        tol, ang = tol * 1.6, min(ang * 1.1, .3)
     V, N, T, off = [], [], [], 0
     for face in shape.faces():
         lc = TopLoc_Location()

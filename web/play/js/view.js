@@ -85,7 +85,7 @@ export class Mark {
 export class AimView {
   constructor(arena, sim) {
     this.sim = sim; this.mat = new THREE.MeshBasicMaterial({ color: '#8a929b', transparent: true, opacity: .9, toneMapped: false, depthWrite: false }); this.ring = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 8, 64), this.mat); this.square = new THREE.Mesh(this.frame(), this.mat); arena.zup.add(this.ring, this.square);
-    this.n = 30; this.dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.017, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .5, toneMapped: false, depthWrite: false }), this.n); this.dots.frustumCulled = false; arena.zup.add(this.dots); this.m = new THREE.Matrix4(); this.show = true;
+    this.n = 30; this.dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.017, 20, 14), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .5, toneMapped: false, depthWrite: false }), this.n); this.dots.frustumCulled = false; arena.zup.add(this.dots); this.m = new THREE.Matrix4(); this.show = true;
   }
   frame() { const s = new THREE.Shape(); s.moveTo(-7.2, -6.7); s.lineTo(7.2, -6.7); s.lineTo(7.2, 6.7); s.lineTo(-7.2, 6.7); s.lineTo(-7.2, -6.7); const h = new THREE.Path(); h.moveTo(-6.5, -6); h.lineTo(-6.5, 6); h.lineTo(6.5, 6); h.lineTo(6.5, -6); h.lineTo(-6.5, -6); s.holes.push(h); return new THREE.ShapeGeometry(s).scale(IN, IN, IN); }
   update(b, on) {

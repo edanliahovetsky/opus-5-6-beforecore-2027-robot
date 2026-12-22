@@ -12,7 +12,7 @@ import { $, h, btn, ic } from './ui.js';
 import { makeInterface } from './interface.js';
 import { OLD } from './names.js';
 
-const REV = 3, SCREEN4K = 8.3e6, Q = new URLSearchParams(location.search), base = Q.get('base') || '../build', V = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
+const REV = 4, SCREEN4K = 8.3e6, Q = new URLSearchParams(location.search), base = Q.get('base') || '../build', V = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2;
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, T0 = performance.now(), canvas = $('#gl'), view = $('#view');
 export const A = { at: null, stage: null, only: null, axis: 'y', wide: false, state: null, t: 0, playing: false, speed: 1, cycle: false, directed: true, field: 'auto', edges: false, run: { rollers: false, kicker: false, drum: false, drive: false }, rpm: { rollers: 0, kicker: 0, drum: 0, drive: 0 }, measure: { on: false, list: [], a: null }, clip: { x: { on: false, v: 0, flip: false }, y: { on: false, v: 0, flip: false }, z: { on: false, v: 10, flip: false } }, steer: 0, ready: false, low: false, busy: null, frames: [], under: 0, quality: 'auto', best: false, cap: SCREEN4K, probe: 0, k: 1 };
 let run = 0, calm = 0, last = 0; const kick = () => { calm = 0; if (!run && A.ready) { last = performance.now() - 16; run = requestAnimationFrame(tick); } };      // the frame loop sleeps when nothing changes; any input or change wakes it
@@ -47,8 +47,9 @@ const device = () => `${REV}|${gpu.name}|${screen.width}x${screen.height}x${devi
 /** Milliseconds for one moving frame of the current view, measured on the graphics card. best: in the best look at the full size of the window. */
 function probe(best = A.best) {
   const was = studio.best, g = renderer.getContext(), px = new Uint8Array(4), run = n => { const a = performance.now(); for (let i = 0; i < n; i++) studio.frame(rig.cam, { moving: true, closed: closed() }); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return (performance.now() - a) / n; };
-  studio.best = best; studio.scale = 1; run(1); let ms = run(2); if (ms < 40) ms = Math.min(run(6), run(6)); studio.best = was;
-  return ms * (best ? wantPixels(SCREEN4K) / (studio.W * studio.H) : 1);
+  studio.best = best; studio.scale = 1; run(1); let ms = run(2); const k = best ? wantPixels(SCREEN4K) / (studio.W * studio.H) : 1, t = performance.now(); if (ms < 40) ms = Math.min(run(6), run(6));
+  while (best && !quick(ms * k) && ms < 150 && performance.now() - t < 450) ms = Math.min(ms, run(4));      // an idle graphics chip runs at a low clock: give it time to wake up before calling it slow
+  studio.best = was; return ms * k;
 }
 const wantPixels = top => { const pr = Math.min(devicePixelRatio || 1, 2); return Math.min(top, W * H * pr * pr); };
 /** sure: this computer was quick enough before, one slow reading does not count. */
@@ -79,7 +80,7 @@ function tick(now) {
   if (moving || forced) { if (hoverAt && moving) tip(null); studio.scale = A.k = A.best ? 1 : Math.abs(pace.scale - A.k) < .004 ? pace.scale : A.k + (pace.scale - A.k) * .08; studio.frame(rig.cam, { moving: true, shadows: u.scene || lit || forced, turned: u.scene, mask: S.marks, closed: whole, fading: S.fading }); forced = turned = false; labels(); cubeTurn(); if (u.scene) ui.tick(); if (moving) { if (!A.best) pace.tell(raw); A.frames.push(raw); if (A.frames.length > 240) A.frames.shift(); if (cam && !A.playing && studio.fine && raw < 250 && A.trial.length < 120) A.trial.push(raw); } }
   else if (S.pack && S.full !== studio.fine && !A.busy) { studio.fine = S.full; studio.reset(); if (S.full) A.tested = false; }      // the other model comes in while nothing moves, and fades in
   else if (!studio.resting) studio.frame(rig.cam, { mask: S.marks, closed: whole });
-  else if (studio.fine && !A.tested) { A.tested = true; check(probe()); wake(); } else if (A.trial.length === 120) { const f = A.trial.sort((a, b) => a - b)[60]; A.trial.push(0); if (f > 24) check(1e3); }
+  else if (studio.fine && !A.tested) { A.tested = true; check(probe()); wake(); } else if (A.trial.length === 120) { const f = A.trial.sort((a, b) => a - b)[60]; A.trial.push(0); if (f > 24) { check(probe()); wake(); } }      // slow frames alone prove nothing: battery savers hold every browser at 30 a second
   else if (u.marks) studio.present(rig.cam, S.marks); else drew = false;
   if (S.lit !== shownRun) { shownRun = S.lit; labels(); }
   if (hoverAt && !moving && now - lastHover > 40) { lastHover = now; hover(...hoverAt); hoverAt = null; drew = true; }

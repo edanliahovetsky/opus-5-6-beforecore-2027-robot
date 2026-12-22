@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-MAX = dict(triangles=400_000, calls=200, gpu=2.0, load=5.0, block=200, memory=400, explode=30)
+MAX = dict(triangles=1_400_000, calls=200, gpu=3.2, load=5.0, block=200, memory=600, explode=30)
 FAILED, NOISE = [], []
 
 # Steps the camera by hand and times each frame on the card.

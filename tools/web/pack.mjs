@@ -1,14 +1,15 @@
 // Packs build/*.glb into small files for the browser: build/web/{robot,robot_light,field,seed}.bin and manifest.json.
-//   node pack.mjs <build folder> [light triangle budget]
+//   node pack.mjs <build folder>
 // Every connected piece of geometry (a screw, a motor can, a rail) is stored once and placed as often as it appears. Pieces are thinned only below
 // what can be seen, positions are 16 bit on a grid of 1/2048 in or finer than 1/65536 of the piece, normals are octahedral, streams are meshopt coded
 // and the file is deflated as a whole. Part ids, names, materials and moving groups are unchanged. Read by web/shared/pack.js.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fork } from 'node:child_process';
 import { gzipSync, constants } from 'node:zlib';
 import { MeshoptSimplifier as Simp, MeshoptEncoder as Enc } from 'meshoptimizer';
 import { readGLB } from './glb.mjs';
 import { see, directions } from './see.mjs';
-const [, , DIR = '../../build', BUDGET = '375000'] = process.argv, OUT = `${DIR}/web`; mkdirSync(OUT, { recursive: true }); await Simp.ready; await Enc.ready;
+const [, , DIR = '../../build'] = process.argv, OUT = `${DIR}/web`; mkdirSync(OUT, { recursive: true }); await Simp.ready; await Enc.ready;
 const hash = s => { let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) ^ (b >>> 13); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 
 // ---------------------------------------------------------------- pieces
@@ -60,10 +61,10 @@ function collect(glb) {
 // ---------------------------------------------------------------- thinning
 /** Wall thickness, about: twice the volume over the surface. A sleeve thinned by more than that would let the tube below show through. */
 function wall(s) { if (s.wall) return s.wall; let v = 0, a = 0; for (let i = 0; i < s.I.length; i += 3) { const [x, y, z] = [0, 1, 2].map(j => sub(vert(s.p, s.I[i + j]), s.box.c)), n = cross(sub(y, x), sub(z, x)); v += dot(x, n) / 6; a += Math.hypot(...n) / 2; } return s.wall = Math.max(.004, 2 * Math.abs(v) / a); }
-/** Fewer triangles, never further than err inches from the original. Belts and wires bend in the shader, so their rows of vertices stay. */
-function thin(s, err, rel = .012, flags = []) {
+/** Fewer triangles, never further than err inches from the original. smooth: how much a wrong shading direction counts, in inches. Belts and wires bend in the shader, so their rows of vertices stay. */
+function thin(s, err, rel = .012, smooth = 0) {
   if (!err || /HTD belt|^Wire|Braided/.test(s.mat) || s.I.length < 36) return s.I;
-  const e = Math.min(err, s.box.d * rel, s.box.d > 1 && wall(s) < .08 ? .4 * wall(s) : 9); const [I] = Simp.simplifyWithAttributes(s.I, s.p, 3, s.q, 3, [e * 3, e * 3, e * 3], null, 0, e, ['ErrorAbsolute', ...flags]); return I.length ? I : s.I;
+  const e = Math.min(err, s.box.d * rel, s.box.d > 1 && wall(s) < .08 ? .4 * wall(s) : 9); const [I] = Simp.simplifyWithAttributes(s.I, s.p, 3, s.q, 3, [0, 1, 2].map(() => Math.max(e * 3, smooth)), null, 0, e, ['ErrorAbsolute']); return I.length ? I : s.I;
 }
 /** A wire with 8 or more sides gets every second one. All rows stay: the page bends wires along their length. */
 function slim(s) {
@@ -110,7 +111,9 @@ function sortOut(glb, { prims }, F, man) {
     for (const a of p.at) { const f = F[a.s.id], v0 = pos.length / 3; for (const v of f.P) { const x = apply(a.R, v.map(q => q * f.g)).map((q, j) => q + a.o[j]); pos.push(...(m ? [m[0] * x[0] + m[4] * x[1] + m[8] * x[2] + m[12], m[1] * x[0] + m[5] * x[1] + m[9] * x[2] + m[13], m[2] * x[0] + m[6] * x[1] + m[10] * x[2] + m[14]] : x)); } for (const i of f.I) idx.push(i + v0); }
     sets.push({ p, group: glb.nodes[h].name.slice(6), glass, pos: Float32Array.from(pos), idx: Uint32Array.from(idx) }); }
   const S = man.dims.HOOK_STOW; see(sets, man.groups, [{ hood: 5, hooks: S }, { hood: 40, hooks: S * .4 }, { hood: man.dims.HOOD_MAX, hooks: S }, { hood: 20, hooks: 0 }], directions(56), { size: 720 });
-  const out = []; let k = 0; for (const s of sets) { let t = 0; for (const a of s.p.at) for (let i = 0, n = F[a.s.id].I.length / 3; i < n; i++) out.push((s.seen[t++] ? 0 : 2) + (a.s.box.d >= .7 ? 0 : 1)); }
+  // Small triangles fall between the pixels of this test, so what is close to a seen triangle of the same piece counts as seen too.
+  const out = [], C = .2, cell = (s, t, d = [0, 0, 0]) => { let k = ''; for (let a = 0; a < 3; a++) k += Math.floor((s.pos[3 * s.idx[3 * t] + a] + s.pos[3 * s.idx[3 * t + 1] + a] + s.pos[3 * s.idx[3 * t + 2] + a]) / 3 / C) + d[a] + ','; return k; }, NEAR = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  for (const s of sets) { let t = 0; for (const a of s.p.at) { const n = F[a.s.id].I.length / 3, hit = new Set(); for (let i = 0; i < n; i++) if (s.seen[t + i]) for (const d of NEAR) hit.add(cell(s, t + i, d)); for (let i = 0; i < n; i++) out.push((s.seen[t + i] || (hit.size && hit.has(cell(s, t + i))) ? 0 : 2) + (a.s.box.d >= .7 ? 0 : 1)); t += n; } }
   const n = [0, 1, 2, 3].map(c => out.filter(v => v === c).length); console.log(`light model: ${n[0]} triangles throw shadows, ${n[1]} are small, ${n[2]} + ${n[3]} are hidden while the robot is closed`); return [out, { shadow: n[0], closed: n[0] + n[1] }];
 }
 
@@ -151,14 +154,18 @@ function flatten(glb, { prims }, man, { budget, e, rel, lo, views, floor = 0, pl
 
 // ---------------------------------------------------------------- run
 const top = (R, L, robot) => { if (!process.env.TOP) return; const by = {}; R.prims.forEach(p => { const n = robot.nodes[p.node].name; by[n] = (by[n] || 0) + p.at.reduce((a, q) => a + L[q.s.id].length / 3, 0); }); console.log(Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, v]) => `${v} ${k}`).join('; ')); };
+// The two game models are made next to the big ones, each in a process of its own.
+const GAME = { game: { budget: 150000, e: .04, rel: .3, lo: -8, views: 60, floor: .1, weight: 1 }, far: { budget: 29000, e: .16, rel: .6, lo: -8, views: 40, floor: .4, plain: true, weight: .5, tight: .03 } };
 // The key says which CAD this is: same parts, same places, same weights. Changed notes do not matter. web/shared/robot.js makes the same key.
-const text = readFileSync(`${DIR}/manifest.json`, 'utf8'), key = hash(JSON.stringify(JSON.parse(text).parts.map(p => [p.id, p.name, p.group, p.mat, p.c, p.lb]))), t0 = Date.now(), info = {};
+const text = readFileSync(`${DIR}/manifest.json`, 'utf8'), key = hash(JSON.stringify(JSON.parse(text).parts.map(p => [p.id, p.name, p.group, p.mat, p.c, p.lb]))), t0 = Date.now(), info = {}, VENDOR = /^(Drive|Steer|Roller|Flywheel|Kicker|Hood) Kraken|^MK5n module|^Steer fork|^PDP 2|^Systemcore|^CAN|^Radio|^Pigeon|^Limelight|^Robot battery|SB50/, SOFT = /^Bumper cover|foam/i;
 const robot = readGLB(`${DIR}/robot.glb`), R = collect(robot), orig = R.shapes.map(s => s.I); console.log(`robot.glb    ${count(R.shapes, orig)} triangles, ${R.shapes.length} different shapes (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-const full = R.shapes.map(s => thin(s, .003)); info.robot = write('robot', robot, R, finish(R, full), key);
-// 'Permissive' may move a vertex across a seam between two shading normals. It saves a fifth of the triangles and only shows in close-ups, so only the light model uses it.
-const wires = R.shapes.map(slim), thinner = e => R.shapes.map((s, i) => wires[i] !== s.I ? wires[i] : thin(s, e, .05, ['Permissive'])); let lo = .008, hi = .07; for (let k = 0; k < 6; k++) { const e = Math.sqrt(lo * hi); if (count(R.shapes, thinner(e)) > +BUDGET) lo = e; else hi = e; } const light = thinner(hi); top(R, full, robot); top(R, light, robot); console.log(`light model: at most ${hi.toFixed(4)} in off`);
+if (process.argv[3]) { info[process.argv[3]] = write(`robot_${process.argv[3]}`, ...flatten(robot, R, JSON.parse(text), GAME[process.argv[3]]), key); process.send(info); process.exit(); }
+const others = Object.keys(GAME).map(n => new Promise((ok, no) => { const c = fork(process.argv[1], [DIR, n]); let got; c.on('message', m => { got = m; }); c.on('exit', () => got ? ok(got) : no(new Error(`robot_${n} failed`))); }));
+const full = R.shapes.map(s => thin(s, .0012, .012, .1)); info.robot = write('robot', robot, R, finish(R, full), key);
+// The light model has to look round as well: a phone shows it all the time, and everybody sees it first. It only gives up the finest details of bought parts
+// (fins, logos, connector pins). 'Permissive' is not used: it crumples the shading of flat faces with round outlines, like the lettering.
+const own = new Set(), board = new Set(); R.prims.forEach(p => { const n = robot.nodes[p.node].name; for (const a of p.at) if (/^PDP|^Bumper cover|foam/i.test(n)) board.add(a.s); else if (!VENDOR.test(n) && !SOFT.test(n)) own.add(a.s); });
+const wires = R.shapes.map(slim), light = R.shapes.map((s, i) => wires[i] !== s.I ? wires[i] : own.has(s) ? thin(s, .0035, .007, .1) : s.box.d > 1.2 && !board.has(s) ? thin(s, .004, .012, .15) : thin(s, .008, .012, .02)); top(R, full, robot); top(R, light, robot);
 const M0 = JSON.parse(text), F = finish(R, light), [kinds, parts] = sortOut(robot, R, F, M0); info.light = { ...write('robot_light', robot, R, F, key, kinds), ...parts };
-info.game = write('robot_game', ...flatten(robot, R, M0, { budget: 120000, e: .05, rel: .3, lo: -8, views: 60, floor: .1, weight: 1 }), key);
-info.far = write('robot_far', ...flatten(robot, R, M0, { budget: 29000, e: .16, rel: .6, lo: -8, views: 40, floor: .4, plain: true, weight: .5, tight: .03 }), key);
-for (const n of ['field', 'seed']) { const g = readGLB(`${DIR}/${n}.glb`), C = collect(g); info[n] = write(n, g, C, finish(C, C.shapes.map(s => n === 'seed' ? thin(s, .008, .05, ['Permissive']) : thin(s, .001))), key); }
-info.key = key; const man = JSON.parse(text); man.pack = info; writeFileSync(`${OUT}/manifest.json`, JSON.stringify(man, (k, v) => typeof v === 'number' ? +v.toPrecision(7) : v)); writeFileSync(`${OUT}/info.json`, JSON.stringify(info)); console.log(`done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+for (const n of ['field', 'seed']) { const g = readGLB(`${DIR}/${n}.glb`), C = collect(g); info[n] = write(n, g, C, finish(C, C.shapes.map(s => n === 'seed' ? thin(s, .003, .01, .05) : thin(s, .001))), key); }
+for (const o of await Promise.all(others)) Object.assign(info, o); info.key = key; const man = JSON.parse(text); man.pack = info; writeFileSync(`${OUT}/manifest.json`, JSON.stringify(man, (k, v) => typeof v === 'number' ? +v.toPrecision(7) : v)); writeFileSync(`${OUT}/info.json`, JSON.stringify(info)); console.log(`done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

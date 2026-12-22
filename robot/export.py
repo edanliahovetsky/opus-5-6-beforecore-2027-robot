@@ -82,7 +82,8 @@ def cots_material(rgb):
 
 def cots_meshes(k):
     f = CACHE / f"cots-{k}.pkl"
-    src = COTS / f"{k}.npz"
+    src = COTS / "round" / f"{k}.npz"                       # finer mesh of the same solid, made by robot.cots_round
+    src = src if src.exists() else COTS / f"{k}.npz"
     if f.exists() and f.stat().st_mtime > src.stat().st_mtime:
         return pickle.loads(f.read_bytes())
     from .mesh import feature_edges
@@ -110,7 +111,7 @@ def mesh_subsystem(name):
         return pickle.loads(f.read_bytes())
     from .assembly import build_subsystem
     from .lib import MATERIALS, Cots
-    from .mesh import tessellate
+    from .mesh import ANG, BENT, TOL, tessellate
     parts, t0 = build_subsystem(name), time.time()
     fine = name != "field"
     meshes, ids, out = [], {}, []
@@ -131,7 +132,7 @@ def mesh_subsystem(name):
                 k = id(b.shape)
                 if k not in ids:
                     ids[k] = len(meshes)
-                    v, n, t, e = tessellate(b.shape, 0.10 if fine else 0.6, 0.28 if fine else 0.2)
+                    v, n, t, e = tessellate(b.shape, *(((BENT if b.mat.startswith(("Wire", "HTD belt", "Braided")) else (TOL, ANG)) if fine else (0.2, 0.2))))
                     ce = b.shape.center()
                     meshes.append(dict(v=v, n=n, t=t, e=e, vol=abs(b.shape.volume), c=np.array([ce.X, ce.Y, ce.Z]) / IN))
                 me = meshes[ids[k]]
