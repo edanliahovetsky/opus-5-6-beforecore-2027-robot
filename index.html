@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="inspect/"><!-- the 3D view lives in inspect/, every link below is relative to that folder -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OPUS · BeforeCore 2027 robot</title><meta property="og:url" content="https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/">
+<meta name="description" content="An FRC robot for BeforeCore 2027 in full CAD: every assembly, part and wire, a film and a playable match.">
+<meta name="theme-color" content="#08090a"><meta name="color-scheme" content="dark">
+<meta property="og:type" content="website"><meta property="og:title" content="OPUS · BeforeCore 2027 robot"><meta property="og:description" content="Full CAD, film and a playable match, in the browser.">
+<meta property="og:image" content="https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/shared/hub/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../shared/icon-180.png">
+<style>@view-transition{navigation:auto}</style><link rel="stylesheet" href="../shared/site.css?v=fb2af82b"><link rel="stylesheet" href="style.css?v=8efd9bb8">
+<link rel="modulepreload" href="../shared/js/4IHR326M.js"><link rel="modulepreload" href="../shared/js/7AWVO7IK.js">
+</head>
+<body>
+<header class="sitebar" onclick="document.body.classList.toggle('nav')"><b>OPUS</b><span id="where"></span><button aria-label="Menu"></button></header>
+<nav id="index" class="site" aria-label="Site" onclick="event.target===this&&document.body.classList.remove('nav')">
+  <a class="brand" href="../index.html"><b>OPUS</b><span>BeforeCore 2027</span></a>
+  <div class="pages"><a id="toRobot" href="../index.html" aria-current="page">Robot</a><a href="../watch/index.html">Film</a><a href="../play/index.html">Play</a><a href="../how/index.html">Report</a></div>
+  <div class="subs" id="entries"></div>
+</nav>
+<main id="view">
+  <canvas id="gl" tabindex="0" aria-label="3D view of the robot"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <header id="title" class="in" aria-live="polite"><h1>OPUS</h1><p class="spec big"><span><small>Weight</small>113.7 lb</span><span><small>Frame</small>27.5 × 29 in</span><span><small>Height</small>15.6 in</span><span><small>Krakens</small>13</span><span><small>Parts</small>710</span></p></header>
+  <div id="cube" aria-label="View cube"></div>
+  <div id="tools" role="toolbar" aria-label="View"></div>
+  <div id="more" hidden></div>
+  <div id="dock" hidden></div>
+  <div id="tip"></div>
+  <div id="load"><span id="loadmsg">Starting</span><i><u id="loadbar"></u></i></div>
+</main>
+<aside id="drawer"><header><h2 id="dtitle"></h2><button id="dclose" class="ic" aria-label="Close" title="Close"></button></header><div id="sheet"></div></aside>
+<script>
+(() => {
+  const F = {"../build/manifest.json": 291760, "../build/robot_light.bin?v=1uzlsr3jvq05m": 1051687}, E = window.early = {}, all = Object.values(F).reduce((a, v) => a + v, 0), $ = i => document.getElementById(i), mb = v => (v / 1e6).toFixed(1); let got = 0;
+  const show = () => { if (E.taken) return; const t = $('loadmsg') || $('loadText'), a = $('loadbar'), b = $('loadBar'); if (t) t.textContent = got < all ? `Loading, ${mb(got)} of ${mb(all)} MB` : 'Starting'; if (a) a.style.width = `${got / all * 80}%`; b?.style.setProperty('--v', got / all * .8); };
+  for (const u in F) {
+    const e = E[u] = { got: 0, size: F[u] };
+    e.bytes = fetch(u).then(async r => { if (!r.ok) throw new Error(`${u}: ${r.status}`); const d = r.body.getReader(), list = []; for (;;) { const { done, value } = await d.read(); if (done) break; list.push(value); e.got += value.length; got += value.length; e.on?.(e.got, Math.max(e.got, e.size)); show(); } return new Uint8Array(await new Blob(list).arrayBuffer()); }); e.bytes.catch(() => {});
+  }
+  show();
+})();
+</script>
+<script type="module" src="app.js?v=d7d25e91"></script>
+<script>if (location.protocol === 'file:') document.body.innerHTML = '<p style="max-width:520px;margin:18vh auto;padding:0 20px;color:#e7e9ec;font:15px/1.6 Segoe UI,system-ui,sans-serif">Browsers only load 3D pages from a web server. Put this folder on any static web host, or run <code>python -m http.server</code> inside it and open the address it prints.</p>'</script>
+</body>
+</html>
