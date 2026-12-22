@@ -55,7 +55,7 @@
 <div id="over" class="screen off"><div class="panel mid"><h1><b id="sumTitle">Results</b> <span id="sumFoe"></span></h1><div class="sum" id="sum"><b id="sumTotal">0</b><table id="sumRows"></table><b id="sumOther" class="off">0</b></div><table id="sumBots" class="off"></table><div id="sumStats"></div><div class="row"><button id="again" class="main" data-first>Play again</button><button id="toMenu2">Menu</button></div></div></div>
 <script>
 (() => {
-  const F = {"../build/manifest.json": 291760, "../build/robot_game.bin?v=1uzlsr3jvq05m": 673363, "../build/robot_far.bin?v=1uzlsr3jvq05m": 194361, "../shared/rapier.bin": 1175669}, E = window.early = {}, all = Object.values(F).reduce((a, v) => a + v, 0), $ = i => document.getElementById(i), mb = v => (v / 1e6).toFixed(1); let got = 0;
+  const F = {"../build/manifest.json": 291769, "../build/robot_game.bin?v=1yck9ce1tyn8ub": 875722, "../build/robot_far.bin?v=1yck9ce1tyn8ub": 189473, "../shared/rapier.bin": 1175669}, E = window.early = {}, all = Object.values(F).reduce((a, v) => a + v, 0), $ = i => document.getElementById(i), mb = v => (v / 1e6).toFixed(1); let got = 0;
   const show = () => { if (E.taken) return; const t = $('loadmsg') || $('loadText'), a = $('loadbar'), b = $('loadBar'); if (t) t.textContent = got < all ? `Loading, ${mb(got)} of ${mb(all)} MB` : 'Starting'; if (a) a.style.width = `${got / all * 80}%`; b?.style.setProperty('--v', got / all * .8); };
   for (const u in F) {
     const e = E[u] = { got: 0, size: F[u] };
@@ -64,7 +64,7 @@
   show();
 })();
 </script>
-<script type="module" src="js/main.js?v=6337bf49"></script>
+<script type="module" src="js/main.js?v=cb23a5cb"></script>
 <script>if (location.protocol === 'file:') document.body.innerHTML = '<p style="max-width:520px;margin:18vh auto;padding:0 20px;color:#e7e9ec;font:15px/1.6 Segoe UI,system-ui,sans-serif">Browsers only load 3D pages from a web server. Put this folder on any static web host, or run <code>python -m http.server</code> inside it and open the address it prints.</p>'</script>
 </body>
 </html>

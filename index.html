@@ -34,7 +34,7 @@
 <aside id="drawer"><header><h2 id="dtitle"></h2><button id="dclose" class="ic" aria-label="Close" title="Close"></button></header><div id="sheet"></div></aside>
 <script>
 (() => {
-  const F = {"../build/manifest.json": 291760, "../build/robot_light.bin?v=1uzlsr3jvq05m": 1051687}, E = window.early = {}, all = Object.values(F).reduce((a, v) => a + v, 0), $ = i => document.getElementById(i), mb = v => (v / 1e6).toFixed(1); let got = 0;
+  const F = {"../build/manifest.json": 291769, "../build/robot_light.bin?v=1yck9ce1tyn8ub": 2748257}, E = window.early = {}, all = Object.values(F).reduce((a, v) => a + v, 0), $ = i => document.getElementById(i), mb = v => (v / 1e6).toFixed(1); let got = 0;
   const show = () => { if (E.taken) return; const t = $('loadmsg') || $('loadText'), a = $('loadbar'), b = $('loadBar'); if (t) t.textContent = got < all ? `Loading, ${mb(got)} of ${mb(all)} MB` : 'Starting'; if (a) a.style.width = `${got / all * 80}%`; b?.style.setProperty('--v', got / all * .8); };
   for (const u in F) {
     const e = E[u] = { got: 0, size: F[u] };
@@ -43,7 +43,7 @@
   show();
 })();
 </script>
-<script type="module" src="app.js?v=d7d25e91"></script>
+<script type="module" src="app.js?v=dd015209"></script>
 <script>if (location.protocol === 'file:') document.body.innerHTML = '<p style="max-width:520px;margin:18vh auto;padding:0 20px;color:#e7e9ec;font:15px/1.6 Segoe UI,system-ui,sans-serif">Browsers only load 3D pages from a web server. Put this folder on any static web host, or run <code>python -m http.server</code> inside it and open the address it prints.</p>'</script>
 </body>
 </html>
