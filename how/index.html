@@ -23,7 +23,7 @@ footer{margin-top:44px;border-top:1px solid var(--hair);padding-top:16px;color:v
 <nav class="site" aria-label="Site" onclick="event.target===this&&document.body.classList.remove('nav')">
   <a class="brand" href="../index.html"><b>OPUS</b><span>BeforeCore 2027</span></a>
   <div class="pages"><a href="../index.html">Robot</a><a href="../watch/index.html">Film</a><a href="../play/index.html">Play</a><a href="index.html" aria-current="page">Write-up</a></div>
-  <div class="subs"><div class="lab">Details</div><a class="sub l0" href="#the-prompt">The prompt (shortened and cleaned up)</a><a class="sub l0" href="#past-attempts">Past attempts</a><a class="sub l0" href="#technical-details">Technical details: how Opus 5.6 built and verified it</a><a class="sub l0" href="#friction-burning-game-pieces">Friction burning game pieces</a><a class="sub l0" href="#removable-belly-pan-cover">Removable belly pan cover</a><a class="sub l0" href="#all-the-feedback-i-gave-it">All the feedback I gave it (my words, cleaned up)</a></div>
+  <div class="subs"><div class="lab">Details</div><a class="sub l0" href="#the-prompt">The prompt (shortened and cleaned up)</a><a class="sub l0" href="#past-attempts">Past attempts</a><a class="sub l0" href="#technical-details">Technical details: how Opus 5.6 built and verified it</a><a class="sub l0" href="#why-build123d-and-can-this-be-moved-into-regular-cad">Why build123d, and can this be moved into regular CAD?</a><a class="sub l0" href="#friction-burning-game-pieces">Friction burning game pieces</a><a class="sub l0" href="#removable-belly-pan-cover">Removable belly pan cover</a><a class="sub l0" href="#all-the-feedback-i-gave-it">All the feedback I gave it (my words, cleaned up)</a></div>
 </nav>
 <main>
 <h1>Write-up</h1>
@@ -35,6 +35,7 @@ footer{margin-top:44px;border-top:1px solid var(--hair);padding-top:16px;color:v
 <video class="clip" src="clips/intake-shoot.mp4" poster="clips/intake-shoot.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The robot collects and shoots footballs"></video>
 <video class="clip" src="clips/climb.mp4" poster="clips/climb.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The hooks swing up and the robot climbs"></video>
 <p><a href="../watch/index.html">Full film</a> | <a href="../index.html">3D viewer</a> | <a href="../play/index.html">Play the game</a> | <a href="https://github.com/edanliahovetsky/opus-5-6-beforecore-2027-robot">CAD on GitHub</a></p>
+<p>The whole website was also built by Opus 5.6, including a custom renderer, the film and a playable game with real physics.</p>
 <details id="the-prompt"><summary>The prompt (shortened and cleaned up)</summary><div class="in">
 <p><b>Design a championship-winning FRC robot for BeforeCore in build123d, viewable in a local web viewer.</b></p>
 <p>You are the lead mechanical designer on a top-tier FRC team. Design the robot you believe would be the meta robot and win the championship. Work autonomously end to end and don't stop to ask me questions.</p>
@@ -62,9 +63,12 @@ footer{margin-top:44px;border-top:1px solid var(--hair);padding-top:16px;color:v
 <p>A lot of the design reference material comes from teams that share their work, like <a href="https://media.team254.com/2026/12/c0cb3d22-2026-technical-binder.pdf">254</a> and <a href="https://www.chiefdelphi.com/t/581-blazing-bulldogs-2026-cad-and-code-release/521762">581</a> (shooter drum), <a href="https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705">2910</a> (upside-down electronics) and <a href="https://www.chiefdelphi.com/t/406008/18">846</a> (climb hook release). Thank you!</p>
 <details id="technical-details"><summary>Technical details: how Opus 5.6 built and verified it</summary><div class="in">
 <p>One main thread orchestrated 17 subagents over about nine hours, using Opus 5.6 on extra high effort in Claude Code. Ten did research, five did the CAD, and two built the viewer and the game, all working from one shared dimensions file. I would occasionally pop in and check on the work, and after the initial output I gave the guidance above. It used about 10% of a week's usage on a $100 plan, with the <a href="https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion">current promotion for 2x usage limits</a>. High effort might have been better, but I haven't compared the two.</p>
-<p>The CAD uses build123d, a Python library. It's much quicker, agents are very familiar with it, and it lets them verify their own work.</p>
 <p>Verification was a mix of scripts and visual QA. As the design changed, scripts rechecked the rules, weight, strength, wiring, and collisions through the full travel of every joint. The agents also rendered the robot and looked at about 800 pictures to catch what the numbers miss.</p>
-<p>For the website, Opus 5.6 built its own renderer on top of three.js, which also made the film. The game uses the Rapier physics engine, and the agents tested everything by driving a real browser.</p>
+<p>The website's renderer is custom, built on top of three.js, and it also made the film. The game uses the Rapier physics engine, and the agents tested everything by driving a real browser.</p>
+</div></details>
+<details id="why-build123d-and-can-this-be-moved-into-regular-cad"><summary>Why build123d, and can this be moved into regular CAD?</summary><div class="in">
+<p>build123d is a Python CAD library, and it's great for this benchmark and for displaying capability. It's much quicker, agents are very familiar with it, and it lets them verify their own work.</p>
+<p>If this was used during an actual season, moving the initial design into something more final that can be iterated on in CAD could be done pretty easily, via native computer use or tool calls to Inventor over the Inventor API, as was done in the <a href="https://www.chiefdelphi.com/t/523880">GPT-6 Astra post</a>.</p>
 </div></details>
 <p>The result is fantastic. There were still a couple of issues I had it fix:</p>
 <details id="friction-burning-game-pieces"><summary>Friction burning game pieces</summary><div class="in">
