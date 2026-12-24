@@ -5,7 +5,7 @@
 **[3D viewer](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/)** | **[Play the game](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/play/index.html)** | **[Full film](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/watch/index.html)** | **[Write-up](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/how/index.html)**
 
 <!-- post: On the day -->
-On the day [Opus 5.6](https://www.anthropic.com/news/claude-opus-5-6) launched, I threw it at a benchmark based on [BeforeCore](https://www.chiefdelphi.com/t/525009), 7691's 2027 mock game. Thank you to [woodlands0412](https://www.chiefdelphi.com/t/525009) and 7691 for putting it together! This isn't an entry in their CAD competition. The task is to design an entire robot, and here are the results:
+On the day [Opus 5.6](https://www.anthropic.com/news/claude-opus-5-6) launched, I threw it at my benchmark based on [BeforeCore](https://www.chiefdelphi.com/t/525009), 7691's 2027 mock game. Thank you to [woodlands0412](https://www.chiefdelphi.com/t/525009) and 7691 for putting the game together! This isn't an entry in their CAD competition. The task is to design an entire robot, and here are the results:
 <!-- /post -->
 
 | Build | Intake and shoot | Climb |
