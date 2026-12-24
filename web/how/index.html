@@ -1,109 +1,135 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Report · OPUS</title><meta name="theme-color" content="#08090a"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
-<meta name="description" content="How Claude Opus 5.6 designed OPUS, a BeforeCore 2027 robot: method, subagents, tools, sources, materials, tokens.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Write-up · OPUS</title><meta name="theme-color" content="#08090a"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<meta name="description" content="Claude Opus 5.6 designs an FRC robot for BeforeCore 2027: the prompt, the feedback, the sources and how it was verified.">
 <style>@view-transition{navigation:auto}</style><link rel="stylesheet" href="../shared/site.css">
 <style>
-:root{--line:var(--hair);--t:var(--ink);--t2:#b4b9c0;--m:#878e97;--a:var(--am);--bar:#6c7683;--card:#ffffff08;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:var(--idx) minmax(0,1fr)}.site{grid-area:1/1}main{grid-area:1/2}
-a{color:inherit;text-decoration:underline;text-decoration-color:#4a4f58;text-underline-offset:3px}a:hover{text-decoration-color:var(--a)}:focus-visible{outline:1.5px solid var(--a);outline-offset:2px;border-radius:4px}
-.site{position:sticky;top:0;height:100vh}
-main{min-width:0;padding:0 clamp(18px,4vw,56px) 72px clamp(18px,3vw,40px)}section{max-width:1080px;padding:52px 0 0}#short{padding-top:26px}section>*{max-width:68ch}section>.wide{max-width:none}
-h1{font-size:clamp(30px,3.4vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:680;margin:0 0 14px;max-width:24ch;text-wrap:balance}h2{font-size:21px;letter-spacing:-.012em;font-weight:640;margin:0 0 6px}h3{font-size:13.5px;font-weight:620;margin:0}p{margin:0 0 14px;color:var(--t2)}.lede{font-size:16.5px;line-height:1.5}.lede b,p b{color:var(--t);font-weight:600}small,.note{color:var(--m);font-size:12.5px;line-height:1.5}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid var(--line);margin:22px 0 0}.stats div{padding:14px 14px 13px 0}.stats div+div{padding-left:16px;border-left:1px solid var(--line)}.stats b{display:block;font-size:25px;line-height:1.15;font-weight:640;letter-spacing:-.02em}.stats span{color:var(--m);font-size:12.5px;line-height:1.35;display:block;margin-top:3px}
-figure{margin:18px 0 0}figure img,.pics img{display:block;width:100%;height:auto;border-radius:12px;background:#0d0e10}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;margin-top:12px}.three p{margin:2px 0 0;font-size:13.5px}.three small{display:block}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--m);font-weight:500;font-size:12.5px}td{color:var(--t2)}td:first-child{color:var(--t)}.num td+td,.num th+th{text-align:right;padding:8px 0 8px 16px}.scroll{overflow-x:auto;margin-top:16px}
-#g{position:relative;margin-top:18px;--lab:226px;--val:52px}.grp{color:var(--m);font-size:12px;padding:11px 0 3px}.row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr) var(--val);align-items:center;height:21px;font-size:12.5px;color:var(--t2)}.row>em{font-style:normal;text-align:right;color:var(--m);font-variant-numeric:tabular-nums}.row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px}.trk{position:relative;height:100%}.trk i{position:absolute;top:5px;height:11px;border-radius:3px;background:var(--bar)}.row.lead i{background:#c9ced6}.row:hover i{filter:brightness(1.25)}
-#ax{position:absolute;inset:0 var(--val) 0 var(--lab);pointer-events:none}#ax i{position:absolute;top:0;bottom:18px;border-left:1px solid #1a1c20}#ax em{position:absolute;bottom:0;transform:translateX(-50%);font-style:normal;color:var(--m);font-size:11.5px;white-space:nowrap}
-details{margin-top:14px}summary{cursor:pointer;color:var(--t2);font-size:13px;width:max-content}summary:hover{color:var(--t)}.src{columns:3 220px;column-gap:28px;font-size:12.5px;margin-top:10px}.src a{display:block;padding:3px 0;break-inside:avoid;color:var(--t2)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 28px;margin:18px 0 0;padding:0;list-style:none;counter-reset:n}.steps li{counter-increment:n;margin:0;padding-top:12px;border-top:1px solid var(--line)}.steps h3:before{content:counter(n);margin-right:9px;color:var(--a);font-variant-numeric:tabular-nums}.steps p{margin:4px 0 0;font-size:13.5px;line-height:1.45}h3.gap{margin:26px 0 0}.kv{margin-top:6px}.kv td:first-child{width:150px;color:var(--m)}
-.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.pics a{display:block;text-decoration:none}.pics img{aspect-ratio:16/10;object-fit:cover}.pics span{display:block;margin-top:6px;font-size:12.5px;color:var(--m)}
-.meter{margin-top:18px}.meter div{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:14px;align-items:center;padding:7px 0;font-size:13.5px}.meter .t{display:block;padding:0;height:12px;border-radius:4px;background:#1a1d21;overflow:hidden}.meter .t i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--a)}.meter span:last-child{font-variant-numeric:tabular-nums;color:var(--t)}
-ul{margin:8px 0 0;padding-left:18px;color:var(--t2)}li{margin:0 0 5px}footer{max-width:1080px;margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--m);font-size:12.5px}
-@media(max-width:900px),(max-height:500px){html{scroll-padding-top:calc(var(--top) + 12px)}body{display:block;padding-top:var(--top)}main{padding-left:max(18px,var(--sl));padding-right:max(18px,var(--sr))}.site{height:auto}.stats{grid-template-columns:1fr 1fr}.stats div,.stats div+div{padding:12px 12px 12px 0;border-left:0}.three,.pics,.steps{grid-template-columns:1fr;gap:12px}.kv td:first-child{width:104px}#g{--lab:0px;--val:0px}.row>em{position:absolute;right:0;top:3px;z-index:2;font-size:11.5px;text-shadow:0 0 4px var(--bg)}.row{position:relative;display:block;height:auto;padding:2px 0}.row>span,.grp{position:relative;z-index:2;width:fit-content;text-shadow:0 0 4px var(--bg),0 0 4px var(--bg)}.row>span{display:block;padding:3px 6px 0 0;font-size:11.5px}.grp{padding-right:6px}.trk{height:14px}.trk i{top:1px}.meter div{grid-template-columns:104px minmax(0,1fr) 78px;gap:10px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--t2:#c3c8ce;--a:var(--am);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 var(--sans);-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:var(--idx) minmax(0,1fr)}.site{grid-area:1/1;position:sticky;top:0;height:100vh}main{grid-area:1/2;min-width:0;padding:34px clamp(18px,4vw,56px) 72px clamp(18px,3vw,40px)}article,footer{max-width:760px}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site .sub{line-height:1.35;padding-block:6px}
+main a{color:var(--ink);text-decoration:underline;text-decoration-color:#6b727c;text-underline-offset:3px}main a:hover{text-decoration-color:var(--a)}main :focus-visible{outline:1.5px solid var(--a);outline-offset:3px;border-radius:4px}
+p{margin:0 0 18px;color:var(--t2);overflow-wrap:break-word}b{color:var(--ink);font-weight:620}article>p:first-of-type{font-size:19px;line-height:1.5;color:var(--ink)}
+ul,ol{margin:0 0 18px;padding-left:24px;color:var(--t2)}li{margin:0 0 6px}li::marker{color:var(--dim)}
+.clip,.pic,.pic img{display:block;width:100%;height:auto;border-radius:12px;background:#0d0e10}.clip{margin:0 0 14px;cursor:pointer}.pic{margin:4px 0 20px}.clip+p{margin-top:22px}
+details{margin:0 0 18px;border:1px solid var(--hair);border-radius:12px;background:#ffffff06}summary{display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.4;list-style:none;border-radius:12px}summary::-webkit-details-marker{display:none}summary:before{content:"";flex:none;width:7px;height:7px;margin:0 3px 0 1px;border:solid var(--a);border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);transition:transform .15s}details[open]>summary:before{transform:rotate(45deg)}summary:hover{background:#ffffff0a}.in{padding:6px 16px 2px;font-size:15px}.in>:last-child{margin-bottom:14px}details+details{margin-top:-8px}
+blockquote{margin:0 0 14px;padding:12px 16px;border-left:2px solid #ffffff2e;background:#ffffff08;border-radius:0 8px 8px 0}blockquote p,blockquote ul{margin-bottom:12px}blockquote>:last-child{margin-bottom:0}
+.scroll{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--hair);vertical-align:top;color:var(--t2)}th{color:var(--dim);font-weight:500}td:first-child{white-space:nowrap}td:nth-child(2){color:var(--ink)}
+footer{margin-top:44px;border-top:1px solid var(--hair);padding-top:16px;color:var(--dim);font-size:13px;line-height:1.55}footer p{margin:0 0 8px;color:inherit}
+@media(max-width:900px),(max-height:500px){html{scroll-padding-top:calc(var(--top) + 12px)}body{display:block;padding-top:var(--top)}main{padding:22px max(18px,var(--sr)) calc(48px + var(--sb)) max(18px,var(--sl))}article,footer{margin-inline:auto}.site{height:auto}.in{padding-inline:14px}summary{padding-inline:14px}article>p:first-of-type{font-size:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary:before{transition:none}}
 </style>
-<header class="sitebar" onclick="document.body.classList.toggle('nav')"><b>OPUS</b><span>Report</span><button aria-label="Menu"></button></header>
+<header class="sitebar" onclick="document.body.classList.toggle('nav')"><b>OPUS</b><span>Write-up</span><button aria-label="Menu"></button></header>
 <nav class="site" aria-label="Site" onclick="event.target===this&&document.body.classList.remove('nav')">
   <a class="brand" href="../index.html"><b>OPUS</b><span>BeforeCore 2027</span></a>
-  <div class="pages"><a href="../index.html">Robot</a><a href="../watch/index.html">Film</a><a href="../play/index.html">Play</a><a href="index.html" aria-current="page">Report</a></div>
-  <div class="subs"><div class="lab">Report</div><a class="sub l0" href="#short">Setup</a><a class="sub l0" href="#method">Method</a><a class="sub l0" href="#team">Subagents</a><a class="sub l0" href="#tools">Tools</a><a class="sub l0" href="#research">Sources</a><a class="sub l0" href="#materials">Materials</a><a class="sub l0" href="#checks">Checks</a><a class="sub l0" href="#tokens">Tokens</a><a class="sub l0" href="#limits">Limits</a></div>
+  <div class="pages"><a href="../index.html">Robot</a><a href="../watch/index.html">Film</a><a href="../play/index.html">Play</a><a href="index.html" aria-current="page">Write-up</a></div>
+  <div class="subs"><div class="lab">Details</div><a class="sub l0" href="#the-prompt">The prompt (shortened and cleaned up)</a><a class="sub l0" href="#past-attempts">Past attempts</a><a class="sub l0" href="#technical-details">Technical details: how Opus 5.6 built and verified it</a><a class="sub l0" href="#friction-burning-game-pieces">Friction burning game pieces</a><a class="sub l0" href="#removable-belly-pan-cover">Removable belly pan cover</a><a class="sub l0" href="#all-the-feedback-i-gave-it">All the feedback I gave it (my words, cleaned up)</a></div>
 </nav>
 <main>
-<section id="short">
-  <h1>How Claude Opus&nbsp;5.6 designed OPUS</h1>
-  <p class="lede">One lead agent and 17 subagents did the research, CAD, checks, film, viewer and game. Input from a person: one written brief, <span data-n="chats"></span> short messages and one design approval.</p>
-  <div class="stats wide"><div><b>17</b><span>subagents</span></div><div><b>2,003</b><span>agent steps</span></div><div><b data-n="out"></b><span>tokens written</span></div><div><b data-n="hours"></b><span>brief to first release</span></div><div><b>710</b><span>robot parts</span></div></div>
-  <div class="scroll wide"><table class="kv"><tr><td>Model</td><td>Claude Opus 5.6 for the lead and every subagent. Two price lookups used Haiku 5.5.</td></tr><tr><td>Reasoning effort</td><td>Extra high, lead and subagents</td></tr><tr><td>Harness</td><td>Claude Code in T3 Code, on a Windows PC</td></tr><tr><td>Context</td><td>Up to 369,000 tokens in view per agent. When it filled up, the agent wrote itself a summary and went on: 8 times for the lead, 24 for the subagents.</td></tr><tr><td>Shared memory</td><td>One dimensions file, one spec and five research notes, open to every agent</td></tr></table></div>
-</section>
-<section id="method">
-  <h2>Method</h2>
-  <ol class="steps wide"><li><h3>Rules to strategy</h3><p>Two Seeds per robot at most, so points come from short cycles. That set the priorities: fast intake, shoot the way it collects, climb without another motor.</p></li><li><h3>Research</h3><p>Five subagents compared strong robots from the past five seasons. Each choice had to point to a team that had run it.</p></li><li><h3>Mockup</h3><p>Simple blocks for layout, proportions and center of mass. Approved before detailed CAD.</p></li><li><h3>Detail research</h3><p>Belts, rollers, flywheel inertia, vibration, impacts, wiring rules and vendor CAD.</p></li><li><h3>CAD as code</h3><p>One subagent per subsystem, all reading the same dimensions file. The lead owned the interfaces and joined the parts.</p></li><li><h3>Check, fix, repeat</h3><p>Rules, weight, collisions, wiring and strength were rerun as the design changed. Agents also looked at about 800 pictures to judge what numbers miss.</p></li></ol>
-  <figure class="wide"><img src="img/stages.jpg" width="2400" height="800" alt="First layout, mockup and final robot at the same scale."></figure>
-  <div class="three wide"><div><h3>First layout</h3><p>36.3 in tall, center of mass 12.7 in, 16 motors</p></div><div><h3>Mockup</h3><p>15.4 in tall, center of mass about 5 in, 13 motors</p></div><div><h3>Final</h3><p>15.6 in tall, center of mass 5.1 in, 13 motors, 91.7 lb</p></div></div>
-  <h3 class="gap">Design rules it kept to</h3>
-  <ul><li>One roller design, repeated everywhere.</li><li>No extra motor where a joint that already moves can do the job. The hood releases the climb hooks.</li><li>Heavy parts low, electronics under the belly pan.</li><li>Shafts located on round, bearings close to the load, fixed belt centers.</li><li>Anything that gets hit is thick, cheap or quick to swap.</li></ul>
-</section>
-<section id="team">
-  <h2>Subagents</h2>
-  <p>The lead wrote each brief, set who owns which files, and checked what came back. Bars show when each agent worked. The number is tokens written.</p>
-  <div id="g" class="wide"></div>
-</section>
-<section id="tools">
-  <h2>Tools</h2>
-  <div class="scroll wide"><table><tr><th>Job</th><th>Tool</th></tr><tr><td>CAD</td><td>Python and build123d on the OpenCascade kernel. <a href="https://github.com/edanliahovetsky/opus-5-6-beforecore-2027-robot">Code on GitHub</a></td></tr><tr><td>Vendor parts</td><td>STEP files from WCP, CTRE, SDS, AndyMark, REV, Limelight and others, simplified here</td></tr><tr><td>Collisions</td><td>trimesh and FCL, through the full travel of every joint</td></tr><tr><td>Shot and climb math</td><td>NumPy and SciPy</td></tr><tr><td>Viewer</td><td>three.js with its own renderer, models packed with meshoptimizer</td></tr><tr><td>Film</td><td>The same viewer engine, frame by frame into ffmpeg</td></tr><tr><td>Game</td><td>Rapier physics, three.js</td></tr><tr><td>Testing</td><td>Playwright driving a real browser</td></tr><tr><td>Hosting</td><td>esbuild, GitHub Pages</td></tr></table></div>
-  <p class="note" style="margin-top:12px">Tool calls up to the first release: about 2,200 commands, 840 files and pictures read, 180 web searches.</p>
-  <div class="pics wide"><a href="../index.html#exploded"><img src="img/exploded.jpg" alt="The robot pulled apart into its parts" loading="lazy"><span>1,490 pieces</span></a><a href="../index.html#electronics"><img src="img/wires.jpg" alt="Wiring seen from below through the belly pan" loading="lazy"><span>58 wire runs</span></a><a href="../index.html#section"><img src="img/section.jpg" alt="The robot cut in half from the side" loading="lazy"><span>Section through the Seed path</span></a></div>
-</section>
-<section id="research">
-  <h2>Sources</h2>
-  <p>Team binders, CAD releases, build threads, vendor docs and game manuals. The best ideas here belong to teams that shared their work.</p>
-  <div class="scroll wide"><table><tr><th>In this robot</th><th>Source</th></tr>
-  <tr><td>One taped 4 in drum instead of a row of wheels</td><td><a href="https://www.chiefdelphi.com/t/581-blazing-bulldogs-2026-cad-and-code-release/521762">581's 2026 release</a>, <a href="https://media.team254.com/2026/12/c0cb3d22-2026-technical-binder.pdf">254's binder</a></td></tr>
-  <tr><td>Steel discs on the drum shaft for steadier shots</td><td><a href="https://www.chiefdelphi.com/t/team-359-hawaiian-kids-2026-cad-release-q-a/521575">359 measured more spread without added mass</a></td></tr>
-  <tr><td>2 in silicone rollers, all built the same way</td><td><a href="https://drive.google.com/file/d/1jdVGivUltPaQ3_wGDXRlkQZBLpTBDL2V/view">6328's binder</a>, <a href="https://2056.ca/wp-content/uploads/2026/10/OPR26-B-2056-Technical-Binder.pdf">2056's binder</a></td></tr>
-  <tr><td>Slower swerve gearing for short cycles</td><td><a href="https://2056.ca/wp-content/uploads/2026/10/OPR26-B-2056-Technical-Binder.pdf">2056</a> and <a href="https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705">2910</a> both ended up there</td></tr>
-  <tr><td>Electronics upside down behind the belly pan</td><td><a href="https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705">2910's "brainpan"</a></td></tr>
-  <tr><td>Climb hooks let go by a joint that already moves</td><td><a href="https://www.chiefdelphi.com/t/406008/18">846 did it in 2022 with no extra motor</a></td></tr>
-  <tr><td>Bumpers that click on and come off with a cord</td><td><a href="https://www.chiefdelphi.com/t/415516/145">1745's slam latches</a>, <a href="https://www.chiefdelphi.com/t/519602">4414's cones</a></td></tr>
-  </table></div>
-  <details><summary>More sources</summary><div class="src wide" id="src"></div></details>
-</section>
-<section id="materials">
-  <h2>Materials</h2>
-  <div class="scroll wide"><table><tr><th>Material</th><th>Used for</th></tr><tr><td>6061 aluminum</td><td>Frame rails, side plates, drum tube, lane rollers</td></tr><tr><td>7075 aluminum</td><td>Hook arms, hood ribs, hex shafts</td></tr><tr><td>4130 steel</td><td>Front intake axle, hook axle, drum shaft</td></tr><tr><td>Steel</td><td>Two drum inertia discs, 2.4 lb</td></tr><tr><td>Polycarbonate</td><td>Hood sheet, floors, belly pan cover, front roller</td></tr><tr><td>Silicone, 45A</td><td>Roller sleeves</td></tr><tr><td>Cat Tongue tape</td><td>Drum grip</td></tr><tr><td>UHMW</td><td>Skids and ramp sliders</td></tr><tr><td>Printed nylon-CF</td><td>Corner blocks, sensor and light mounts</td></tr><tr><td>Baltic birch, foam, Cordura</td><td>Bumpers</td></tr></table></div>
-</section>
-<section id="checks">
-  <h2>Checks</h2>
-  <div class="scroll wide"><table><tr><th>On the finished model</th><th>Result</th></tr><tr><td>Game and robot rules</td><td>41 of 41 pass</td></tr><tr><td>Parts colliding, full travel of every joint</td><td>None</td></tr><tr><td>Wires passing through parts</td><td>None</td></tr><tr><td>Robot through the field, every film frame</td><td>None</td></tr><tr><td>Empty holes in custom parts</td><td>None</td></tr><tr><td>Weight with bumpers and battery</td><td>113.7 lb, limit 135 lb</td></tr><tr><td>Side force to tip it on flat floor</td><td>2.3 times its weight</td></tr><tr><td>Lowest safety factor (1 is failure)</td><td>1.26, hook springs</td></tr><tr><td>Full 3v3 matches the game played against itself</td><td>24, no lost Seeds or errors</td></tr></table></div>
-</section>
-<section id="tokens">
-  <h2>Tokens</h2>
-  <div class="scroll wide"><table class="num" id="tt"></table></div>
-  <div class="meter wide"><div><span>$100 plan</span><span class="t"><i data-w="w100"></i></span><span data-n="w100"></span></div><div><span>$20 plan, estimated</span><span class="t"><i data-w="w20"></i></span><span data-n="w20"></span></div></div>
-  <p class="note">Share of one week's allowance. <span data-n="api"></span> Counted from the project's own logs up to the first release. The site redesign after it is not included.</p>
-</section>
-<section id="limits">
-  <h2>Limits</h2>
-  <ul><li>Nothing is built or tested. Every number comes from CAD and hand calculations.</li><li>Foam football grip, squeeze and flight are estimates. Test those first.</li><li>The front bumper gap is legal under 2026 rules. The mock game published no bumper rules.</li><li>Some part numbers may be out of date.</li></ul>
-</section>
-<footer>BeforeCore 2027 is a mock game. Not affiliated with FIRST or any team or company named here. Vendor parts belong to their makers and appear as simplified shapes. Made with build123d, three.js and Rapier. <a href="../shared/licenses.txt">Licenses</a></footer>
+<h1>Write-up</h1>
+<article>
+<p>It seems clear that we've started climbing the mechanical engineering exponential of, ironically, large language models.</p>
+<p>Back in September, I had <a href="https://www.chiefdelphi.com/t/523880">GPT-6 Astra design an intake</a>. For FRC at least, that was the first generation of models to hint at novel capability in mechanical engineering.</p>
+<p>On the day <a href="https://www.anthropic.com/news/claude-opus-5-6">Opus 5.6</a> launched, I threw it at a benchmark based on <a href="https://www.chiefdelphi.com/t/525009">BeforeCore</a>, 7691's 2027 mock game. Thank you to <a href="https://www.chiefdelphi.com/t/525009">@woodlands0412</a> and 7691 for putting it together! The task is to design an entire robot, and here are the results:</p>
+<video class="clip" src="clips/build.mp4" poster="clips/build.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The robot assembles itself"></video>
+<video class="clip" src="clips/intake-shoot.mp4" poster="clips/intake-shoot.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The robot collects and shoots footballs"></video>
+<video class="clip" src="clips/climb.mp4" poster="clips/climb.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The hooks swing up and the robot climbs"></video>
+<p><a href="../watch/index.html">Full film</a> | <a href="../index.html">3D viewer</a> | <a href="../play/index.html">Play the game</a> | <a href="https://github.com/edanliahovetsky/opus-5-6-beforecore-2027-robot">CAD on GitHub</a></p>
+<details id="the-prompt"><summary>The prompt (shortened and cleaned up)</summary><div class="in">
+<p><b>Design a championship-winning FRC robot for BeforeCore in build123d, viewable in a local web viewer.</b></p>
+<p>You are the lead mechanical designer on a top-tier FRC team. Design the robot you believe would be the meta robot and win the championship. Work autonomously end to end and don't stop to ask me questions.</p>
+<p><b>The game:</b> Read the BeforeCore thread, manual and field CAD. The thread's Oct 18 update overrides the manual. Use the official 2027 rule previews and the latest FRC manual for general robot rules, and otherwise take the most restrictive reasonable reading.</p>
+<p><b>Goals, in order</b></p>
+<ol><li>Win. Pick a concept that is credibly the meta, given the scoring, the two-piece limit, auto, endgame and defense.</li><li>Be legal.</li><li>Be buildable by an elite team. Use real COTS parts with part numbers, real tube sizes, correct belt and gear center distances, gusseted joints, and clearance for wiring and battery swaps.</li></ol>
+<p><b>Research:</b> Study past seasons thoroughly before designing, and draw on what has proven to work.</p>
+<ul><li>Shooters and holding multiple pieces: 2016, 2020/2021, 2022, 2024, 2026</li><li>Awkward game pieces and intakes: 2014, 2019, 2023, 2024, plus football-throwing machines</li><li>Low scoring and ramp or platform endgames: 2012, 2016, 2019, 2022, 2024, 2025</li><li>Reveals, CAD releases, binders and Open Alliance threads from elite teams (254, 1678, 971, 1690, 2910, 4414, 6328, 3847, 1323, 2056)</li></ul>
+<p>Decide which mechanisms are proven meta and which this game uniquely demands, especially centering, indexing and launching a football repeatably.</p>
+<p><b>CAD:</b> Parametric Python, one module per subsystem, with fasteners, bearings, belts, wiring, electronics, battery and bumpers. Show the robot starting, intaking, holding two, scoring at each target and climbing. Export STEP and GLB.</p>
+<p><b>Viewer:</b> One command to run. Orbit, hide and isolate subsystems, click a part for its name, material and part number, switch states, explode the robot, overlay the rule limits, and show the field at true scale.</p>
+<p><b>Bar for done:</b> An experienced FRC mentor looking at it would believe it could be built and would compete for an Einstein win.</p>
+<p>The goal is not to get every nitpick right. It's to make a cohesive design, since this is primarily to benchmark your architectural ability.</p>
+</div></details>
+<p>This is the FRC version of a <a href="https://openrouter.ai/benchmarks/media/sketch/pelican-on-a-bike">pelican riding a bicycle</a>.</p>
+<p>I've had other model attempts over the past month and a half as new models came out, but Opus 5.6 was the first time I felt there was a real step up in capability, where there was something worth sharing. This largely sits in two places:</p>
+<ol><li>Its spatial reasoning and tactility, and how well it fits parts and mechanisms together.</li><li>Its ability to generalize outside of its training data and synthesize designs off of reference material.</li></ol>
+<details id="past-attempts"><summary>Past attempts</summary><div class="in">
+<div class="scroll"><table><tr><th>Date</th><th>Model</th><th>Robot</th></tr><tr><td>Nov 12</td><td>Claude Opus 5.5</td><td>Sideways-football flywheel shooter, partly redesigned after a review by Fable</td></tr><tr><td>Nov 12</td><td>Claude Fable 5.2</td><td>Nose-first spiral thrower with a pivoting two-football barrel and a telescoping climber</td></tr><tr><td>Nov 19</td><td>GPT-6.2 Astra</td><td>Pick-and-place robot on an elevator</td></tr><tr><td>Dec 11</td><td>GPT-6.3 Astra (two runs)</td><td>Two shooters with powered climbing arms, one fixed-angle and one tilting</td></tr><tr><td>Dec 21</td><td>Claude Opus 5.6</td><td>The robot above</td></tr></table></div>
+<a class="pic" href="img/past-attempts.jpg"><img src="img/past-attempts.jpg" width="2292" height="1406" loading="lazy" alt="The robots of Claude Opus 5.5, Claude Fable 5.2, GPT-6.2 Astra, GPT-6.3 Astra (two runs) and Claude Opus 5.6"></a>
+</div></details>
+<p>Most models don't have the initial intuition to go out and search for existing designs. Oftentimes you'll get a really bad first response until you push them towards concepts like a low center of mass, design videos and Chief Delphi threads. Opus 5.6's first design (left) was on par with Opus 5.5, maybe a little better mechanically. After a push to go explore what's out there, the jump was drastic (right):</p>
+<a class="pic" href="img/stages.jpg"><img src="img/stages.jpg" width="2400" height="800" loading="lazy" alt="The first design, the mockup and the final robot at the same scale"></a>
+<p>The reference material came from all over, including Open Alliance threads, technical binders, public CAD and YouTube. The agents pulled transcripts from over a dozen Behind the Bumpers interviews, including two they used to work out how 1690's intakes were built. One even pulled the video thumbnails and cropped in on the intakes to get a better look. Another measured the proportions of 1690's 2024 robot from pictures of their public CAD. I never told them to do any of that, and it was very cool to see.</p>
+<p>A lot of the design reference material comes from teams that share their work, like <a href="https://media.team254.com/2026/12/c0cb3d22-2026-technical-binder.pdf">254</a> and <a href="https://www.chiefdelphi.com/t/581-blazing-bulldogs-2026-cad-and-code-release/521762">581</a> (shooter drum), <a href="https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705">2910</a> (upside-down electronics) and <a href="https://www.chiefdelphi.com/t/406008/18">846</a> (climb hook release). Thank you!</p>
+<details id="technical-details"><summary>Technical details: how Opus 5.6 built and verified it</summary><div class="in">
+<p>One main thread orchestrated 17 subagents over about nine hours, using Opus 5.6 on extra high effort in Claude Code. Ten did research, five did the CAD, and two built the viewer and the game, all working from one shared dimensions file. I would occasionally pop in and check on the work, and after the initial output I gave the guidance above. It used about 10% of a week's usage on a $100 plan, with the <a href="https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion">current promotion for 2x usage limits</a>. High effort might have been better, but I haven't compared the two.</p>
+<p>The CAD uses build123d, a Python library. It's much quicker, agents are very familiar with it, and it lets them verify their own work.</p>
+<p>Verification was a mix of scripts and visual QA. As the design changed, scripts rechecked the rules, weight, strength, wiring, and collisions through the full travel of every joint. The agents also rendered the robot and looked at about 800 pictures to catch what the numbers miss.</p>
+<p>For the website, Opus 5.6 built its own renderer on top of three.js, which also made the film. The game uses the Rapier physics engine, and the agents tested everything by driving a real browser.</p>
+</div></details>
+<p>The result is fantastic. There were still a couple of issues I had it fix:</p>
+<details id="friction-burning-game-pieces"><summary>Friction burning game pieces</summary><div class="in">
+<p>While the second football was being intaked, a roller kept spinning against the first one. The fix was to split the rollers into two stages with a motor each, so the rollers holding the first football stop once it's in place.</p>
+</div></details>
+<details id="removable-belly-pan-cover"><summary>Removable belly pan cover</summary><div class="in">
+<p>This one had an interesting multi-agent quirk. I asked for a removable cover, and the orchestrator told its subagents to avoid tools, so they never used normal screws. It ruled out Velcro after finding teams whose covers fell off, and went with ten quarter-turn fasteners.</p>
+</div></details>
+<p>Disclaimer: I'm not a mechanical engineer. I have some amount of CAD experience and a general sense for what good FRC robots look like.</p>
+<p>I purposely did not thoroughly QA everything, mostly just a quick check in the film. I did catch a few overarching design issues, along with some smaller things, but I didn't go through and check every fastener, and I probably missed some stuff. I tried to leave it as is unless I spotted something on the surface level that was pretty egregious. The best examples are the initial round of feedback, and the friction burning when it's holding two game pieces at the same time.</p>
+<details id="all-the-feedback-i-gave-it"><summary>All the feedback I gave it (my words, cleaned up)</summary><div class="in">
+<p><b>After the first design:</b></p>
+<blockquote>
+<p>This design is pretty bad. You're not really following FRC design standards and the meta. The proportions aren't right and the center of mass is too high. It's not structurally rigid enough or robust against collisions, especially the intake.</p>
+<p>Redesign the whole thing. Go online, spin up parallel research, and figure out the best metas from every season related to this game for the past five years. 2024 is a great example of how robots were structured and built, and 1690's robot is a really great simple example. For the intake, look at the 2025 floor intakes for Coral, maybe 2056's. For the climb, find a good reference. Prioritize simplicity, rigidity and the general aesthetics of how FRC robots are made. It's almost like an art form. Explain back to me what you think my intent is.</p>
+</blockquote>
+<blockquote>
+<p>Yes, that sounds correct. Give me a mockup of the architecture before you fully CAD it, so I can give you a go/no-go.</p>
+</blockquote>
+<p><b>On the mockup:</b></p>
+<blockquote>
+<p>How do you climb?</p>
+</blockquote>
+<blockquote>
+<p>Add the hook.</p>
+</blockquote>
+<blockquote>
+<p>The front crash bar is a little unnecessary. Make it thinner or remove it, since it's under the bumper intake.</p>
+</blockquote>
+<p><b>Go-ahead for the full CAD:</b></p>
+<blockquote>
+<p>This is directionally correct. There's still room for improvement, and that's up to your discretion. CAD the entire robot as an FRC team would build it, and reevaluate all the design decisions first, like flywheel size, materials and COTS parts. Use Kraken X60s and X44s. Some things I suggest evaluating:</p>
+<ul><li>Roller material and how you're routing the belts and pulleys</li><li>Swapping the individual wheels for a drum, and what wheel types teams were using</li><li>Upside-down electronics on the belly pan, which teams did in 2026</li><li>Hot-swappable bumpers with quick latches</li><li>MK5n modules</li></ul>
+<p>Then make a 3D inspector, a video, and a game where I can drive it. Parallelize the work.</p>
+</blockquote>
+<blockquote>
+<p>Back up every complex mechanism, and anything that touches game pieces, with actual research. That includes linkages, belt slip, belt routing and flywheel inertia. Vibration was a big issue in 2024 and 2026, so look at how those shooters were designed. The hood also looks fragile if it gets hit from the side. Download any COTS CAD you need.</p>
+</blockquote>
+<blockquote>
+<p>Make sure I can see the electronics and wiring in the viewer, in the exploded view and in the belly pan.</p>
+</blockquote>
+<p><b>On the full CAD and film:</b></p>
+<blockquote>
+<p>When you intake your second game piece, you're friction burning the first one, because the second roller in that pair is still running against it. You need to change the geometry.</p>
+<p>The belly pan isn't removable. Teams in 2026 could take that cover off very easily, which is pretty important for getting to the electronics.</p>
+<p>One of the intake plates has a free-floating hole for no reason.</p>
+<p>The film is sloppy. Things aren't assembled in the right order, the robot clips through the field, and you didn't show how the climber works in detail, which I think is the coolest part.</p>
+</blockquote>
+<p>Everything else was about the website and the game, like easier controls, an assisted driving mode, the robot skidding off during the climb, 3v3, and running well on a laptop.</p>
+</div></details>
+<p>With the right tuning and setup, and within the next few model releases, FRC design will likely be largely saturated, just like software engineering, at least in the sense of designing robots from scratch. (See the jump to Model 7, an internal model, on <a href="https://www.anthropic.com/institute/scaling-agents">Anthropic's capability graph</a>.) As Dario Amodei writes in <a href="https://www.darioamodei.com/essay/machines-of-loving-grace">Machines of Loving Grace</a>, advancements in raw capability will at first be bottlenecked by factors other than intelligence. For FRC, that's training students, building, iterating and prototyping, and a lot of what makes FRC really great.</p>
+<p>There are a lot of benefits and drawbacks to this, and I understand it's a very heated topic, as we saw with the <a href="https://www.chiefdelphi.com/t/523880">Astra thread</a>, where we had to bring in moderation to slow it down. I would greatly appreciate it if we could focus on raw model capability and new discussions around agentic engineering, so as not to be redundant with the previous thread.</p>
+<p>Looking forward to hearing all your impressions!</p>
+<p>P.S. Don't forget to try out <a href="../play/index.html">the game</a> on the website. It was surprisingly entertaining.</p>
+</article>
+<footer><p>Nothing here has been built or tested. All numbers come from CAD and hand calculations.</p><p>BeforeCore 2027 is a mock game. Not affiliated with FIRST or any team or company named here. Vendor parts belong to their makers and appear as simplified shapes. Made with build123d, three.js and Rapier. <a href="../shared/licenses.txt">Licenses</a></p></footer>
 </main>
-<script type="application/json" id="data">{"axis": ["15:00", "25:00"], "groups": [["", [["Lead", "1.0M", ["15:19", "16:12"], ["16:29", "16:33"], ["16:46", "17:42"], ["18:37", "19:12"], ["19:22", "19:51"], ["20:01", "20:05"], ["20:15", "20:40"], ["21:05", "21:30"], ["21:42", "22:01"], ["22:19", "22:33"], ["22:46", "22:57"], ["23:25", "23:27"], ["23:46", "24:08"]]]], ["Research: how good teams build", [["Climbers", "55K", ["16:29", "16:45"]], ["Floor intakes", "56K", ["16:29", "16:48"]], ["Shooters, 2022 and 2026", "50K", ["16:29", "16:53"]], ["Structure and looks", "50K", ["16:29", "16:55"]], ["Robot layouts, 2024", "69K", ["16:29", "17:13"]]]], ["Research: details", [["Flywheel, rollers, belts", "48K", ["17:34", "17:49"]], ["Swerve, chassis, bumpers", "93K", ["17:34", "17:52"], ["21:09", "21:17"]], ["Electronics and wiring rules", "68K", ["17:34", "17:53"]], ["Vibration and impacts", "63K", ["17:34", "18:00"]], ["Vendor CAD files", "136K", ["17:34", "18:36"]]]], ["CAD", [["Intake and lane", "135K", ["18:54", "19:25"]], ["Drivetrain and chassis", "155K", ["18:54", "19:40"]], ["Shooter and hood", "153K", ["18:54", "19:42"]], ["Bumpers and hooks", "239K", ["18:54", "19:48"]], ["Electronics and wiring", "507K", ["18:59", "20:01"], ["21:08", "21:56"]]]], ["Web", [["Game", "737K", ["18:59", "20:03"], ["20:21", "21:21"], ["21:54", "24:07"]], ["Inspector and this site", "882K", ["18:59", "21:26"], ["21:36", "24:02"]]]]], "sources": [["254, 2026 binder", "https://media.team254.com/2026/12/c0cb3d22-2026-technical-binder.pdf"], ["2910, 2026 CAD and binder", "https://www.chiefdelphi.com/t/2910-cad-and-tech-binder-release-2026/521705"], ["6328, 2026 build thread", "https://www.chiefdelphi.com/t/frc-6328-mechanical-advantage-2026-build-thread/509595/250"], ["4414, 2026 site", "https://2026.team4414.com/"], ["2056, 2026 binder", "https://2056.ca/wp-content/uploads/2026/10/OPR26-B-2056-Technical-Binder.pdf"], ["581, 2026 CAD release", "https://www.chiefdelphi.com/t/581-blazing-bulldogs-2026-cad-and-code-release/521762"], ["359, 2026 CAD release", "https://www.chiefdelphi.com/t/team-359-hawaiian-kids-2026-cad-release-q-a/521575"], ["Drum shooter materials", "https://www.chiefdelphi.com/t/full-width-drum-shooter-using-what-materials/519644"], ["Blair Robotics, flywheel paper", "https://robot.mbhs.edu/media/whitepapers/2026/flywheel-calculations-latest.pdf"], ["REV, shaft runout", "https://www.revrobotics.com/blog/neo-vortex-shaft-runout-issue/"], ["Gates belt manual", "https://www.maxiparts.com.au/Documents/Supplier/Gates/light-power-and-precision-manual.pdf"], ["WCP, Kraken X60", "https://docs.wcproducts.com/welcome/electronics/kraken-x60/kraken-x60-motor/overview-and-features"], ["WCP, belts and pulleys", "https://docs.wcproducts.com/welcome/frc-build-system/belts-chain-and-gears/belts-and-pulleys"], ["WCP, rollers", "https://docs.wcproducts.com/welcome/frc-build-system/wheels-and-hubs/roller-and-shooter-systems"], ["CTRE, silicone tubing", "https://store.ctr-electronics.com/products/silicone-tubing-47-length-45a"], ["AndyMark, SDS MK5n", "https://www.andymark.com/products/sds-mk5n-swerve-module"], ["Swyft, steel flywheels", "https://swyftrobotics.com/motion/steel-flywheels"], ["6328, 2026 robot code", "https://github.com/Mechanical-Advantage/RobotCode2026Public"], ["2910, 2026 robot code", "https://github.com/FRCTeam2910/2026CompetitionRobot-Public"], ["FIRST, 2026 game manual", "https://firstfrc.blob.core.windows.net/frc2026/Manual/2026GameManual.pdf"]], "tokens": [["", "Lead", "17 subagents", "Total"], ["Written by the model", "1.0M", "3.5M", "4.5M"], ["New text read, stored for reuse", "2.9M", "14.6M", "17.5M"], ["Reread from storage", "105.1M", "298.6M", "403.7M"]], "text": {"chats": "22", "hours": "8.8 h", "out": "4.5M", "w100": "about 10%", "w20": "about 50%", "api": "At API prices the same tokens would cost about $270."}, "width": {"w100": 10.4, "w20": 51.9}}</script>
 <script>
-const D = JSON.parse(document.getElementById('data').textContent), $ = q => document.querySelector(q), mk = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
-for (const e of document.querySelectorAll('[data-n]')) e.textContent = D.text?.[e.dataset.n] ?? '';
-for (const e of document.querySelectorAll('[data-w]')) e.style.width = D.width?.[e.dataset.w] + '%';
-const min = t => { const [h, m] = t.split(':'); return +h * 60 + +m; }, [A, B] = D.axis.map(min), x = t => (min(t) - A) / (B - A) * 100, say = t => { const m = min(t), h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h % 24 < 12 ? 'AM' : 'PM'}`; };
-const g = $('#g');
-for (const [name, rows] of D.groups) { if (name) g.append(mk('div', { className: 'grp', textContent: name })); for (const [label, tokens, ...bars] of rows) { const k = mk('div', { className: 'trk' }); for (const [a, b] of bars) { const i = mk('i'); i.style.left = x(a) + '%'; i.style.width = `max(3px,${x(b) - x(a)}%)`; k.append(i); } g.append(mk('div', { className: 'row' + (name ? '' : ' lead'), title: `${label}: ${bars.map(([a, b]) => `${say(a)} to ${say(b)}`).join(', ')}` }, mk('span', { textContent: label }), k, mk('em', { textContent: tokens }))); } }
-g.append(mk('div', { style: 'height:20px' })); const ax = mk('div', { id: 'ax' });
-for (let m = A; m <= B; m += 60) { const p = (m - A) / (B - A) * 100, i = mk('i'), e = mk('em', { textContent: say(`${m / 60}:00`).replace(':00', '') }); i.style.left = e.style.left = p + '%'; ax.append(i, e); }
-g.prepend(ax);
-for (const [t, u] of D.sources) $('#src').append(mk('a', { href: u, textContent: t }));
-$('#tt').innerHTML = D.tokens.map((r, i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
-const links = [...document.querySelectorAll('.site .sub')]; links.forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav'))); const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }, { rootMargin: '-15% 0px -75% 0px' });
-document.querySelectorAll('section').forEach(s => seen.observe(s));
+// Clips load and play only while they are on screen. Where the browser refuses to start them (battery saver, reduced motion), they get their own controls.
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, clips = [...document.querySelectorAll('.clip')], start = v => v.play().catch(e => { if (e.name === 'NotAllowedError') v.controls = true; });
+if (still) for (const v of clips) v.controls = true;
+else { const seen = new IntersectionObserver(es => { for (const { target: v, isIntersecting: on } of es) if (!on) v.pause(); else if (!v.dataset.off) start(v); }, { threshold: .2 }); for (const v of clips) { seen.observe(v); v.onclick = () => { if (v.controls) return; if (v.paused) { delete v.dataset.off; start(v); } else { v.dataset.off = 1; v.pause(); } }; } }
+// The index opens the dropdown it points to, and so does an address with its name.
+const open = id => { const d = id && document.getElementById(id); if (d?.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } };
+for (const a of document.querySelectorAll('.site .sub')) a.onclick = e => { e.preventDefault(); document.body.classList.remove('nav'); history.replaceState(null, '', a.hash); open(a.hash.slice(1)); };
+addEventListener('hashchange', () => open(location.hash.slice(1))); open(location.hash.slice(1));
 </script>
 </html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Write-up · OPUS</title><meta name="theme-color" content="#08090a"><meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<meta name="description" content="Claude Opus 5.6 designs an FRC robot for BeforeCore 2027: the prompt, the feedback, the sources and how it was verified.">
+<style>@view-transition{navigation:auto}</style><link rel="stylesheet" href="../shared/site.css">
+<style>
+:root{--t2:#c3c8ce;--a:var(--am);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 var(--sans);-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:var(--idx) minmax(0,1fr)}.site{grid-area:1/1;position:sticky;top:0;height:100vh}main{grid-area:1/2;min-width:0;padding:34px clamp(18px,4vw,56px) 72px clamp(18px,3vw,40px)}article,footer{max-width:760px}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site .sub{line-height:1.35;padding-block:6px}
+main a{color:var(--ink);text-decoration:underline;text-decoration-color:#6b727c;text-underline-offset:3px}main a:hover{text-decoration-color:var(--a)}main :focus-visible{outline:1.5px solid var(--a);outline-offset:3px;border-radius:4px}
+p{margin:0 0 18px;color:var(--t2);overflow-wrap:break-word}b{color:var(--ink);font-weight:620}article>p:first-of-type{font-size:19px;line-height:1.5;color:var(--ink)}
+ul,ol{margin:0 0 18px;padding-left:24px;color:var(--t2)}li{margin:0 0 6px}li::marker{color:var(--dim)}
+.clip,.pic,.pic img{display:block;width:100%;height:auto;border-radius:12px;background:#0d0e10}.clip{margin:0 0 14px;cursor:pointer}.pic{margin:4px 0 20px}.clip+p{margin-top:22px}
+details{margin:0 0 18px;border:1px solid var(--hair);border-radius:12px;background:#ffffff06}summary{display:flex;gap:12px;align-items:center;padding:13px 16px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.4;list-style:none;border-radius:12px}summary::-webkit-details-marker{display:none}summary:before{content:"";flex:none;width:7px;height:7px;margin:0 3px 0 1px;border:solid var(--a);border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);transition:transform .15s}details[open]>summary:before{transform:rotate(45deg)}summary:hover{background:#ffffff0a}.in{padding:6px 16px 2px;font-size:15px}.in>:last-child{margin-bottom:14px}details+details{margin-top:-8px}
+blockquote{margin:0 0 14px;padding:12px 16px;border-left:2px solid #ffffff2e;background:#ffffff08;border-radius:0 8px 8px 0}blockquote p,blockquote ul{margin-bottom:12px}blockquote>:last-child{margin-bottom:0}
+.scroll{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--hair);vertical-align:top;color:var(--t2)}th{color:var(--dim);font-weight:500}td:first-child{white-space:nowrap}td:nth-child(2){color:var(--ink)}
+footer{margin-top:44px;border-top:1px solid var(--hair);padding-top:16px;color:var(--dim);font-size:13px;line-height:1.55}footer p{margin:0 0 8px;color:inherit}
+@media(max-width:900px),(max-height:500px){html{scroll-padding-top:calc(var(--top) + 12px)}body{display:block;padding-top:var(--top)}main{padding:22px max(18px,var(--sr)) calc(48px + var(--sb)) max(18px,var(--sl))}article,footer{margin-inline:auto}.site{height:auto}.in{padding-inline:14px}summary{padding-inline:14px}article>p:first-of-type{font-size:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary:before{transition:none}}
+</style>
+<header class="sitebar" onclick="document.body.classList.toggle('nav')"><b>OPUS</b><span>Write-up</span><button aria-label="Menu"></button></header>
+<nav class="site" aria-label="Site" onclick="event.target===this&&document.body.classList.remove('nav')">
+  <a class="brand" href="../index.html"><b>OPUS</b><span>BeforeCore 2027</span></a>
+  <div class="pages"><a href="../index.html">Robot</a><a href="../watch/index.html">Film</a><a href="../play/index.html">Play</a><a href="index.html" aria-current="page">Write-up</a></div>
+  <div class="subs"><div class="lab">Details</div>{{subs}}</div>
+</nav>
+<main>
+<h1>Write-up</h1>
+<article>
+{{body}}
+</article>
+<footer><p>Nothing here has been built or tested. All numbers come from CAD and hand calculations.</p><p>BeforeCore 2027 is a mock game. Not affiliated with FIRST or any team or company named here. Vendor parts belong to their makers and appear as simplified shapes. Made with build123d, three.js and Rapier. <a href="../shared/licenses.txt">Licenses</a></p></footer>
+</main>
+<script>
+// Clips load and play only while they are on screen. Where the browser refuses to start them (battery saver, reduced motion), they get their own controls.
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, clips = [...document.querySelectorAll('.clip')], start = v => v.play().catch(e => { if (e.name === 'NotAllowedError') v.controls = true; });
+if (still) for (const v of clips) v.controls = true;
+else { const seen = new IntersectionObserver(es => { for (const { target: v, isIntersecting: on } of es) if (!on) v.pause(); else if (!v.dataset.off) start(v); }, { threshold: .2 }); for (const v of clips) { seen.observe(v); v.onclick = () => { if (v.controls) return; if (v.paused) { delete v.dataset.off; start(v); } else { v.dataset.off = 1; v.pause(); } }; } }
+// The index opens the dropdown it points to, and so does an address with its name.
+const open = id => { const d = id && document.getElementById(id); if (d?.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } };
+for (const a of document.querySelectorAll('.site .sub')) a.onclick = e => { e.preventDefault(); document.body.classList.remove('nav'); history.replaceState(null, '', a.hash); open(a.hash.slice(1)); };
+addEventListener('hashchange', () => open(location.hash.slice(1))); open(location.hash.slice(1));
+</script>
+</html>

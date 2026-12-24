@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Laptop budgets: what the robot page and the report may cost, and that browser extensions cannot push the pages apart.
+"""Laptop budgets: what the robot page and the write-up may cost, and that browser extensions cannot push the pages apart.
 
     python tools/budgets.py                        the project itself, on a port of its own
     python tools/budgets.py http://host/robot/     a finished copy, for example share/ behind any web server
@@ -137,7 +137,7 @@ def main():
             check("4x slower CPU: longest block after the start", max(late or [0]), MAX["block"], " ms")
             page.close()
         if want("pages"):
-            for name, path in [("report", "how/index.html")]:
+            for name, path in [("write-up", "how/index.html")]:
                 page = watch(b.new_page(viewport=size))
                 got = []
                 page.on("request", lambda r: got.append(r.url))
@@ -149,12 +149,12 @@ def main():
                 check(f"{name}: animation frames asked for at rest", page.evaluate("__raf") - n0, 0)
                 check(f"{name}: endless animations", page.evaluate("document.getAnimations().filter(a => a.playState === 'running').length"), 0)
                 check(f"{name}: 3D canvases", page.evaluate("document.querySelectorAll('canvas').length"), 0)
-                check(f"{name}: film files fetched before play", sum(".mp4" in u for u in got), 0)
+                check(f"{name}: film files fetched", sum("robot_film" in u for u in got), 0)
                 check(f"{name}: pictures without a size", page.evaluate("[...document.images].filter(i => !(i.getAttribute('width') && i.getAttribute('height')) && getComputedStyle(i).aspectRatio === 'auto' && getComputedStyle(i).position !== 'absolute').length"), 0)
                 page.close()
         if want("layout"):
             for w, h in ((1920, 1107), (390, 844)):
-                for name, path in [("robot", "index.html?detail=light"), ("film", "watch/index.html"), ("report", "how/index.html"), ("game", "play/index.html")]:
+                for name, path in [("robot", "index.html?detail=light"), ("film", "watch/index.html"), ("write-up", "how/index.html"), ("game", "play/index.html")]:
                     page = watch(b.new_page(viewport=dict(width=w, height=h)))
                     page.goto(base + path)
                     page.wait_for_function("window.inspector?.ready", timeout=60000) if name == "robot" else page.wait_for_timeout(1500)

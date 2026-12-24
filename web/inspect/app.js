@@ -22,7 +22,7 @@ const wake = () => { forced = true; kick(); }; let turned = false;      // turne
 // ---------------------------------------------------------------- boot
 let far = 0; const say = (t, k) => { if (globalThis.early) early.taken = true; far = k && Math.max(far, k, (parseFloat($('#loadbar').style.width) || 0) / 100); $('#loadmsg').textContent = t; $('#loadbar').style.width = `${far * 100}%`; }, rest = () => new Promise(r => setTimeout(r));
 async function boot() {
-  const help = { picture: '../shared/hub/start.jpg', links: [['Film', '../watch/index.html'], ['Report', '../how/index.html']] }, flat = () => { document.body.classList.add('no3d'); }; if (!need3D(view, help)) return flat();
+  const help = { picture: '../shared/hub/start.jpg', links: [['Film', '../watch/index.html'], ['Write-up', '../how/index.html']] }, flat = () => { document.body.classList.add('no3d'); }; if (!need3D(view, help)) return flat();
   const scene = new THREE.Scene(); if (!globalThis.early) say('Starting', .03);
   renderer = setupRenderer({ canvas, antialias: false, pixelRatio: 1, powerPreference: 'default' }); gpu = gpuInfo(renderer.getContext()); if (!need3DCard(view, gpu, help)) { flat(); return renderer.forceContextLoss(); } A.low = Q.has('low') || gpu.weak; const ask = Q.get('quality') || { full: 'best', light: 'light' }[Q.get('detail')] || store.get('quality'); if (ask === 'best' || ask === 'light') A.quality = ask;
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(run); A.ready = false; view.append(h('div', { id: 'lost' }, h('div', {}, h('p', {}, 'The graphics driver was reset, so the picture is gone.'), btn('Load again', () => location.reload())))); });

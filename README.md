@@ -1,10 +1,10 @@
 # OPUS, a BeforeCore 2027 robot
 
-**[Open the robot](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/)** · [Film](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/watch/index.html) · [Play](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/play/index.html) · [Report](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/how/index.html)
+**[Open the robot](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/)** · [Film](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/watch/index.html) · [Play](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/play/index.html) · [Write-up](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/how/index.html)
 
 [![OPUS](web/shared/hub/start.jpg)](https://edanliahovetsky.github.io/opus-5-6-beforecore-2027-robot/)
 
-An FRC robot for BeforeCore 2027, a mock game with foam footballs. Claude Opus 5.6 researched, designed, drew, checked and rendered it in a day. The report shows every message it was sent, the sources and the token count.
+An FRC robot for BeforeCore 2027, a mock game with foam footballs. Claude Opus 5.6 researched, designed, drew, checked and rendered it in a day. The write-up covers the prompt, the feedback, the sources and how it was verified.
 
 **Nothing here has been built or tested.** Every number comes from the CAD and hand calculations.
 

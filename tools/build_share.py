@@ -163,7 +163,7 @@ def sizes(files, bundles):
     print("\nDownload, as sent by a host without compression")
     print(f"  start page, 3D view  {first('inspect') + n('index.html', 'shared/hub/start.jpg'):6.2f} MB, {n('index.html', 'inspect/style.css', 'shared/site.css', 'shared/hub/start.jpg'):.2f} MB to the first picture, plus {n('build/robot.bin'):.2f} MB for full detail")
     print(f"  game                 {first('play') + n('shared/rapier.bin'):6.2f} MB")
-    print(f"  report               {sum(p.stat().st_size for p in (OUT / 'how').rglob('*') if p.is_file()) / 1e6:6.2f} MB")
+    print(f"  write-up             {sum(p.stat().st_size for p in (OUT / 'how').rglob('*') if p.is_file()) / 1e6:6.2f} MB")
     print(f"  film                 {n(FILM):6.2f} MB, only when played")
     print(f"  whole folder         {sum(f.stat().st_size for f in files) / 1e6:6.2f} MB in {len(files)} files, largest {max(f.stat().st_size for f in files) / 1e6:.1f} MB")
 
@@ -199,7 +199,7 @@ def main():
     used = "".join((WEB / f).read_text(encoding="utf-8") for f in [*PAGES, "inspect/style.css", "inspect/app.js", "play/js/main.js"])
     for d in ("shared/hub", "inspect", "play", "how"):
         for f in sorted((WEB / d).rglob("*")):
-            if f.is_file() and f.suffix.lower() in ASSETS and (d != "shared/hub" or f.name in used):
+            if f.is_file() and (f.suffix.lower() in ASSETS or d == "how" and f.suffix == ".mp4") and (d != "shared/hub" or f.name in used):
                 copy(f, f.relative_to(WEB).as_posix())
     for f in ("site.css", "icon.svg", "icon-180.png", "licenses.txt"):
         copy(WEB / "shared" / f, f"shared/{f}")
