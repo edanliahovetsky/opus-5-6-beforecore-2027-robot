@@ -3,7 +3,7 @@
 
     python tools/writeup.py <folder with post.md and its pictures> [--clips]
 
-The words are copied as they are. [details="..."] becomes a dropdown, [DRAG IN file] the picture or clip. --clips cuts the three clips from the film again
+The words are copied as they are, without the P.S. [details="..."] becomes a dropdown, [DRAG IN file] the picture or clip. --clips cuts the three clips from the film again
 (needs ffmpeg): the same moments and speeds as the GIFs of the post, in full quality.
 """
 import html
@@ -99,7 +99,7 @@ def main():
             if n == "stages.jpg":
                 sys.exit("writeup: stages.jpg is used by others and must not change")
             shutil.copyfile(src / f, HOW / "img" / n)
-    body = blocks((src / "post.md").read_text(encoding="utf-8").splitlines())
+    body = blocks([l for l in (src / "post.md").read_text(encoding="utf-8").splitlines() if not l.startswith("P.S.")])     # the P.S. is only for the forum
     subs = "".join(f'<a class="sub l0" href="#{i}">{re.sub("<[^>]+>", "", t)}</a>' for i, t in re.findall(r'<details id="([^"]+)"><summary>(.*?)</summary>', body))
     page = (ROOT / "tools/writeup.html").read_text(encoding="utf-8").replace("{{subs}}", subs).replace("{{body}}", body)
     (HOW / "index.html").write_text(page, encoding="utf-8", newline="\n")
